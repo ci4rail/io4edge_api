@@ -1084,7 +1084,10 @@ type TraceletToServer_Location_Gnss struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,12,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,11,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,11,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if this is the parked position (the most accurate position since the vehicle
+	// came to standstill) instead of a live one
+	Parked        bool `protobuf:"varint,13,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1203,6 +1206,13 @@ func (x *TraceletToServer_Location_Gnss) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Gnss) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 type TraceletToServer_Location_Uwb struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UWB location valid. If false, the other fields are not valid
@@ -1233,7 +1243,10 @@ type TraceletToServer_Location_Uwb struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,13,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,12,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,12,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if this is the parked position (the most accurate position since the vehicle
+	// came to standstill) instead of a live one
+	Parked        bool `protobuf:"varint,14,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1359,6 +1372,13 @@ func (x *TraceletToServer_Location_Uwb) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Uwb) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 type TraceletToServer_Location_Fused struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Fused location valid. If false, the other fields are not valid
@@ -1381,7 +1401,9 @@ type TraceletToServer_Location_Fused struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,10,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,9,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,9,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if derived from a parked GNSS or UWB position
+	Parked        bool `protobuf:"varint,11,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1486,11 +1508,18 @@ func (x *TraceletToServer_Location_Fused) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Fused) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 var File_tracelet_proto protoreflect.FileDescriptor
 
 const file_tracelet_proto_rawDesc = "" +
 	"\n" +
-	"\x0etracelet.proto\x12\btracelet\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd3\x0f\n" +
+	"\x0etracelet.proto\x12\btracelet\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x10\n" +
 	"\x10TraceletToServer\x12/\n" +
 	"\x04uuid\x18\b \x01(\v2\x1b.tracelet.TraceletMessageIDR\x04uuid\x12!\n" +
 	"\fipv4_address\x18\t \x01(\aR\vipv4Address\x12;\n" +
@@ -1503,7 +1532,7 @@ const file_tracelet_proto_rawDesc = "" +
 	"\rrecovery_info\x18\x06 \x01(\v2'.tracelet.TraceletToServer.RecoveryInfoH\x00R\frecoveryInfo\x12)\n" +
 	"\x10firmware_version\x18\a \x01(\tR\x0ffirmwareVersion\x123\n" +
 	"\ametrics\x18\n" +
-	" \x01(\v2\x19.tracelet.TraceletMetricsR\ametrics\x1a\xcb\v\n" +
+	" \x01(\v2\x19.tracelet.TraceletMetricsR\ametrics\x1a\x93\f\n" +
 	"\bLocation\x12<\n" +
 	"\x04gnss\x18\x01 \x01(\v2(.tracelet.TraceletToServer.Location.GnssR\x04gnss\x129\n" +
 	"\x03uwb\x18\x02 \x01(\v2'.tracelet.TraceletToServer.Location.UwbR\x03uwb\x12?\n" +
@@ -1513,7 +1542,7 @@ const file_tracelet_proto_rawDesc = "" +
 	"\amileage\x18\x05 \x01(\x05R\amileage\x12\x1d\n" +
 	"\n" +
 	"mileage_mm\x18\t \x01(\x03R\tmileageMm\x12 \n" +
-	"\vtemperature\x18\x06 \x01(\x01R\vtemperature\x1a\xde\x02\n" +
+	"\vtemperature\x18\x06 \x01(\x01R\vtemperature\x1a\xf6\x02\n" +
 	"\x04Gnss\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1a\n" +
 	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
@@ -1529,7 +1558,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"head_valid\x18\n" +
 	" \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\f \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\v \x01(\x01R\vgroundSpeed\x1a\xe7\x02\n" +
+	"\fground_speed\x18\v \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\r \x01(\bR\x06parked\x1a\xff\x02\n" +
 	"\x03Uwb\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x01R\x01x\x12\f\n" +
@@ -1546,7 +1576,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"\n" +
 	"head_valid\x18\v \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\r \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\f \x01(\x01R\vgroundSpeed\x1a\xb2\x02\n" +
+	"\fground_speed\x18\f \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\x0e \x01(\bR\x06parked\x1a\xca\x02\n" +
 	"\x05Fused\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1a\n" +
 	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
@@ -1560,7 +1591,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"head_valid\x18\b \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\n" +
 	" \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\t \x01(\x01R\vgroundSpeed\"G\n" +
+	"\fground_speed\x18\t \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\v \x01(\bR\x06parked\"G\n" +
 	"\tDirection\x12\x10\n" +
 	"\fNO_DIRECTION\x10\x00\x12\x13\n" +
 	"\x0fCAB_A_DIRECTION\x10\x01\x12\x13\n" +

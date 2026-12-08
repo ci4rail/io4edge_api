@@ -172,7 +172,7 @@ void   tracelet__tracelet_metrics__free_unpacked
   assert(message->base.descriptor == &tracelet__tracelet_metrics__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gnss__field_descriptors[12] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gnss__field_descriptors[13] =
 {
   {
     "valid",
@@ -318,6 +318,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gn
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    13,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Gnss, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__gnss__field_indices_by_name[] = {
   3,   /* field[3] = altitude */
@@ -331,12 +343,13 @@ static const unsigned tracelet__tracelet_to_server__location__gnss__field_indice
   8,   /* field[8] = head_vehicle */
   1,   /* field[1] = latitude */
   2,   /* field[2] = longitude */
+  12,   /* field[12] = parked */
   0,   /* field[0] = valid */
 };
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__gnss__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 12 }
+  { 0, 13 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__gnss__descriptor =
 {
@@ -346,14 +359,14 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__gnss__d
   "Tracelet__TraceletToServer__Location__Gnss",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Gnss),
-  12,
+  13,
   tracelet__tracelet_to_server__location__gnss__field_descriptors,
   tracelet__tracelet_to_server__location__gnss__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__gnss__number_ranges,
   (ProtobufCMessageInit) tracelet__tracelet_to_server__location__gnss__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uwb__field_descriptors[13] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uwb__field_descriptors[14] =
 {
   {
     "valid",
@@ -511,6 +524,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uw
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    14,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Uwb, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices_by_name[] = {
   6,   /* field[6] = eph */
@@ -521,6 +546,7 @@ static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices
   10,   /* field[10] = head_valid */
   9,   /* field[9] = head_vehicle */
   5,   /* field[5] = location_signature */
+  13,   /* field[13] = parked */
   4,   /* field[4] = site_id */
   0,   /* field[0] = valid */
   1,   /* field[1] = x */
@@ -530,7 +556,7 @@ static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__uwb__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 13 }
+  { 0, 14 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__uwb__descriptor =
 {
@@ -540,14 +566,14 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__uwb__de
   "Tracelet__TraceletToServer__Location__Uwb",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Uwb),
-  13,
+  14,
   tracelet__tracelet_to_server__location__uwb__field_descriptors,
   tracelet__tracelet_to_server__location__uwb__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__uwb__number_ranges,
   (ProtobufCMessageInit) tracelet__tracelet_to_server__location__uwb__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fused__field_descriptors[10] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fused__field_descriptors[11] =
 {
   {
     "valid",
@@ -669,6 +695,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fu
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    11,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Fused, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__fused__field_indices_by_name[] = {
   3,   /* field[3] = altitude */
@@ -680,12 +718,13 @@ static const unsigned tracelet__tracelet_to_server__location__fused__field_indic
   6,   /* field[6] = head_vehicle */
   1,   /* field[1] = latitude */
   2,   /* field[2] = longitude */
+  10,   /* field[10] = parked */
   0,   /* field[0] = valid */
 };
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__fused__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 10 }
+  { 0, 11 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__fused__descriptor =
 {
@@ -695,7 +734,7 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__fused__
   "Tracelet__TraceletToServer__Location__Fused",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Fused),
-  10,
+  11,
   tracelet__tracelet_to_server__location__fused__field_descriptors,
   tracelet__tracelet_to_server__location__fused__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__fused__number_ranges,

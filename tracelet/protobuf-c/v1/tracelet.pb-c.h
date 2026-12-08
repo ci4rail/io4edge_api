@@ -100,10 +100,15 @@ struct  Tracelet__TraceletToServer__Location__Gnss
    * speed in [m/s]
    */
   double ground_speed;
+  /*
+   * true if this is the parked position (the most accurate position since the vehicle
+   * came to standstill) instead of a live one
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__GNSS__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__gnss__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 struct  Tracelet__TraceletToServer__Location__Uwb
@@ -160,10 +165,15 @@ struct  Tracelet__TraceletToServer__Location__Uwb
    * speed in [m/s]
    */
   double ground_speed;
+  /*
+   * true if this is the parked position (the most accurate position since the vehicle
+   * came to standstill) instead of a live one
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__UWB__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__uwb__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 struct  Tracelet__TraceletToServer__Location__Fused
@@ -210,10 +220,14 @@ struct  Tracelet__TraceletToServer__Location__Fused
    * speed in [m/s] 
    */
   double ground_speed;
+  /*
+   * true if derived from a parked GNSS or UWB position
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__FUSED__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__fused__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 /*

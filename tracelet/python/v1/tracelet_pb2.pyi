@@ -22,7 +22,7 @@ class TraceletToServer(_message.Message):
         CAB_A_DIRECTION: TraceletToServer.Location.Direction
         CAB_B_DIRECTION: TraceletToServer.Location.Direction
         class Gnss(_message.Message):
-            __slots__ = ("valid", "latitude", "longitude", "altitude", "eph", "epv", "fix_type", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed")
+            __slots__ = ("valid", "latitude", "longitude", "altitude", "eph", "epv", "fix_type", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed", "parked")
             VALID_FIELD_NUMBER: _ClassVar[int]
             LATITUDE_FIELD_NUMBER: _ClassVar[int]
             LONGITUDE_FIELD_NUMBER: _ClassVar[int]
@@ -35,6 +35,7 @@ class TraceletToServer(_message.Message):
             HEAD_VALID_FIELD_NUMBER: _ClassVar[int]
             HEAD_PRECISION_FIELD_NUMBER: _ClassVar[int]
             GROUND_SPEED_FIELD_NUMBER: _ClassVar[int]
+            PARKED_FIELD_NUMBER: _ClassVar[int]
             valid: bool
             latitude: float
             longitude: float
@@ -47,9 +48,10 @@ class TraceletToServer(_message.Message):
             head_valid: int
             head_precision: float
             ground_speed: float
-            def __init__(self, valid: _Optional[bool] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., altitude: _Optional[float] = ..., eph: _Optional[float] = ..., epv: _Optional[float] = ..., fix_type: _Optional[int] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ...) -> None: ...
+            parked: bool
+            def __init__(self, valid: _Optional[bool] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., altitude: _Optional[float] = ..., eph: _Optional[float] = ..., epv: _Optional[float] = ..., fix_type: _Optional[int] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ..., parked: _Optional[bool] = ...) -> None: ...
         class Uwb(_message.Message):
-            __slots__ = ("valid", "x", "y", "z", "site_id", "location_signature", "eph", "fix_type", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed")
+            __slots__ = ("valid", "x", "y", "z", "site_id", "location_signature", "eph", "fix_type", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed", "parked")
             VALID_FIELD_NUMBER: _ClassVar[int]
             X_FIELD_NUMBER: _ClassVar[int]
             Y_FIELD_NUMBER: _ClassVar[int]
@@ -63,6 +65,7 @@ class TraceletToServer(_message.Message):
             HEAD_VALID_FIELD_NUMBER: _ClassVar[int]
             HEAD_PRECISION_FIELD_NUMBER: _ClassVar[int]
             GROUND_SPEED_FIELD_NUMBER: _ClassVar[int]
+            PARKED_FIELD_NUMBER: _ClassVar[int]
             valid: bool
             x: float
             y: float
@@ -76,9 +79,10 @@ class TraceletToServer(_message.Message):
             head_valid: int
             head_precision: float
             ground_speed: float
-            def __init__(self, valid: _Optional[bool] = ..., x: _Optional[float] = ..., y: _Optional[float] = ..., z: _Optional[float] = ..., site_id: _Optional[int] = ..., location_signature: _Optional[int] = ..., eph: _Optional[float] = ..., fix_type: _Optional[int] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ...) -> None: ...
+            parked: bool
+            def __init__(self, valid: _Optional[bool] = ..., x: _Optional[float] = ..., y: _Optional[float] = ..., z: _Optional[float] = ..., site_id: _Optional[int] = ..., location_signature: _Optional[int] = ..., eph: _Optional[float] = ..., fix_type: _Optional[int] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ..., parked: _Optional[bool] = ...) -> None: ...
         class Fused(_message.Message):
-            __slots__ = ("valid", "latitude", "longitude", "altitude", "eph", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed")
+            __slots__ = ("valid", "latitude", "longitude", "altitude", "eph", "head_motion", "head_vehicle", "head_valid", "head_precision", "ground_speed", "parked")
             VALID_FIELD_NUMBER: _ClassVar[int]
             LATITUDE_FIELD_NUMBER: _ClassVar[int]
             LONGITUDE_FIELD_NUMBER: _ClassVar[int]
@@ -89,6 +93,7 @@ class TraceletToServer(_message.Message):
             HEAD_VALID_FIELD_NUMBER: _ClassVar[int]
             HEAD_PRECISION_FIELD_NUMBER: _ClassVar[int]
             GROUND_SPEED_FIELD_NUMBER: _ClassVar[int]
+            PARKED_FIELD_NUMBER: _ClassVar[int]
             valid: bool
             latitude: float
             longitude: float
@@ -99,7 +104,8 @@ class TraceletToServer(_message.Message):
             head_valid: int
             head_precision: float
             ground_speed: float
-            def __init__(self, valid: _Optional[bool] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., altitude: _Optional[float] = ..., eph: _Optional[float] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ...) -> None: ...
+            parked: bool
+            def __init__(self, valid: _Optional[bool] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., altitude: _Optional[float] = ..., eph: _Optional[float] = ..., head_motion: _Optional[float] = ..., head_vehicle: _Optional[float] = ..., head_valid: _Optional[int] = ..., head_precision: _Optional[float] = ..., ground_speed: _Optional[float] = ..., parked: _Optional[bool] = ...) -> None: ...
         GNSS_FIELD_NUMBER: _ClassVar[int]
         UWB_FIELD_NUMBER: _ClassVar[int]
         FUSED_FIELD_NUMBER: _ClassVar[int]

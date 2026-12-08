@@ -60,6 +60,10 @@ message TraceletToServer {
 
       // speed in [m/s]
       double ground_speed = 11;
+
+      // true if this is the parked position (the most accurate position since the vehicle
+      // came to standstill) instead of a live one
+      bool parked = 13;
     }
 
     message Uwb {
@@ -102,6 +106,10 @@ message TraceletToServer {
 
       // speed in [m/s]
       double ground_speed = 12;
+
+      // true if this is the parked position (the most accurate position since the vehicle
+      // came to standstill) instead of a live one
+      bool parked = 14;
     }
 
     message Fused {
@@ -135,6 +143,9 @@ message TraceletToServer {
 
       // speed in [m/s] 
       double ground_speed = 9;
+
+      // true if derived from a parked GNSS or UWB position
+      bool parked = 11;
     }
 
     enum Direction {
