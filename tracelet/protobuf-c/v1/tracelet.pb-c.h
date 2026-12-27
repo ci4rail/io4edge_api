@@ -383,9 +383,11 @@ struct  Tracelet__TraceletMetrics
    */
   double wifi_rssi_dbm;
   /*
-   * Last two bytes of connected AP MAC address as a number
+   * Last two bytes of connected AP MAC address as a number.
+   * Deprecated: replaced by wifi_bssid. Once nothing reads it and all devices send wifi_bssid, remove it and reserve
+   * its number and name.
    */
-  int64_t wifi_ap;
+  int64_t wifi_ap PROTOBUF_C__DEPRECATED;
   /*
    * number of satellites in view (GPS)
    */
@@ -634,10 +636,151 @@ struct  Tracelet__TraceletMetrics
    * UWB PAN ID from Status Report
    */
   int64_t uwb_pan_id;
+  /*
+   * WLAN roaming. The counters start at 0 after every reset.
+   * Roaming state. The numbers are stable:
+   * 0=start (also during sleep), 1=connecting, 2=connected, 3=disconnecting to change the AP,
+   * 4=disconnecting for a user scan, 5=user scan while not connected, 6=user scan while connected,
+   * 7=roaming scan, 8=preparing sleep, 9=cancelling a stalled connection attempt, 10=idle (no WLAN credentials),
+   * 11=user scan while idle, 12=changing the AP by request of the current AP
+   */
+  int64_t wifi_state;
+  /*
+   * Channel in use, 0 when not connected
+   */
+  int64_t wifi_channel;
+  /*
+   * BSSID of the connected AP as a number (first byte is the most significant one), 0 when not connected
+   */
+  int64_t wifi_bssid;
+  /*
+   * Successful changes to a different AP, for any reason
+   */
+  int64_t wifi_ap_changes;
+  /*
+   * Connections lost without a change planned by the tracelet or requested by the AP
+   */
+  int64_t wifi_link_losses;
+  /*
+   * Planned changes where the chosen AP could not be connected
+   */
+  int64_t wifi_roaming_failures;
+  /*
+   * Roaming scans started
+   */
+  int64_t wifi_roaming_scans;
+  /*
+   * Total time without a WLAN connection in ms, not counting sleep
+   */
+  int64_t wifi_offline_ms;
+  /*
+   * APs found by the roaming scans since about the last metrics sample, each with its latest values. Scans requested by
+   * a user are not included. All fields of an unused entry are 0.
+   */
+  /*
+   * Number of APs found, including those that are not among the 6 strongest ones
+   */
+  int64_t wifi_scan_num_aps;
+  /*
+   * BSSID of found AP 1 as a number, see wifi_bssid (1 is the strongest AP)
+   */
+  int64_t wifi_scan_ap___type___1_bssid;
+  /*
+   * RSSI of found AP 1 (dBm)
+   */
+  int64_t wifi_scan_ap___type___1_rssi;
+  /*
+   * Channel of found AP 1
+   */
+  int64_t wifi_scan_ap___type___1_channel;
+  /*
+   * Time from the scan that found AP 1 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___1_age_ms;
+  /*
+   * BSSID of found AP 2 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___2_bssid;
+  /*
+   * RSSI of found AP 2 (dBm)
+   */
+  int64_t wifi_scan_ap___type___2_rssi;
+  /*
+   * Channel of found AP 2
+   */
+  int64_t wifi_scan_ap___type___2_channel;
+  /*
+   * Time from the scan that found AP 2 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___2_age_ms;
+  /*
+   * BSSID of found AP 3 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___3_bssid;
+  /*
+   * RSSI of found AP 3 (dBm)
+   */
+  int64_t wifi_scan_ap___type___3_rssi;
+  /*
+   * Channel of found AP 3
+   */
+  int64_t wifi_scan_ap___type___3_channel;
+  /*
+   * Time from the scan that found AP 3 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___3_age_ms;
+  /*
+   * BSSID of found AP 4 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___4_bssid;
+  /*
+   * RSSI of found AP 4 (dBm)
+   */
+  int64_t wifi_scan_ap___type___4_rssi;
+  /*
+   * Channel of found AP 4
+   */
+  int64_t wifi_scan_ap___type___4_channel;
+  /*
+   * Time from the scan that found AP 4 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___4_age_ms;
+  /*
+   * BSSID of found AP 5 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___5_bssid;
+  /*
+   * RSSI of found AP 5 (dBm)
+   */
+  int64_t wifi_scan_ap___type___5_rssi;
+  /*
+   * Channel of found AP 5
+   */
+  int64_t wifi_scan_ap___type___5_channel;
+  /*
+   * Time from the scan that found AP 5 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___5_age_ms;
+  /*
+   * BSSID of found AP 6 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___6_bssid;
+  /*
+   * RSSI of found AP 6 (dBm)
+   */
+  int64_t wifi_scan_ap___type___6_rssi;
+  /*
+   * Channel of found AP 6
+   */
+  int64_t wifi_scan_ap___type___6_channel;
+  /*
+   * Time from the scan that found AP 6 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___6_age_ms;
 };
 #define TRACELET__TRACELET_METRICS__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_metrics__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 /* Tracelet__TraceletToServer__Location__Gnss methods */
