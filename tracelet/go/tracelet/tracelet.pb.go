@@ -99,6 +99,7 @@ type TraceletToServer struct {
 	// Types that are valid to be assigned to Type:
 	//
 	//	*TraceletToServer_Location_
+	//	*TraceletToServer_RecoveryInfo_
 	Type            isTraceletToServer_Type `protobuf_oneof:"type"`
 	FirmwareVersion string                  `protobuf:"bytes,7,opt,name=firmware_version,json=firmwareVersion,proto3" json:"firmware_version,omitempty"` // Firmware version of the tracelet
 	Metrics         *TraceletMetrics        `protobuf:"bytes,10,opt,name=metrics,proto3" json:"metrics,omitempty"`
@@ -187,6 +188,15 @@ func (x *TraceletToServer) GetLocation() *TraceletToServer_Location {
 	return nil
 }
 
+func (x *TraceletToServer) GetRecoveryInfo() *TraceletToServer_RecoveryInfo {
+	if x != nil {
+		if x, ok := x.Type.(*TraceletToServer_RecoveryInfo_); ok {
+			return x.RecoveryInfo
+		}
+	}
+	return nil
+}
+
 func (x *TraceletToServer) GetFirmwareVersion() string {
 	if x != nil {
 		return x.FirmwareVersion
@@ -209,7 +219,13 @@ type TraceletToServer_Location_ struct {
 	Location *TraceletToServer_Location `protobuf:"bytes,5,opt,name=location,proto3,oneof"` // periodically sent by the tracelet
 }
 
+type TraceletToServer_RecoveryInfo_ struct {
+	RecoveryInfo *TraceletToServer_RecoveryInfo `protobuf:"bytes,6,opt,name=recovery_info,json=recoveryInfo,proto3,oneof"` // recovery information from the tracelet
+}
+
 func (*TraceletToServer_Location_) isTraceletToServer_Type() {}
+
+func (*TraceletToServer_RecoveryInfo_) isTraceletToServer_Type() {}
 
 type TraceletMessageID struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -260,80 +276,130 @@ func (x *TraceletMessageID) GetValue() []byte {
 // Tracelet metrics. May be sent together with the location message
 // Metric families are written in the form of metric___label___labelvalue
 type TraceletMetrics struct {
-	state                                protoimpl.MessageState `protogen:"open.v1"`
-	Health__Type__UwbComm                int64                  `protobuf:"varint,1,opt,name=health___type___uwb_comm,json=healthTypeUwbComm,proto3" json:"health___type___uwb_comm,omitempty"`
-	Health__Type__UwbFirmware            int64                  `protobuf:"varint,2,opt,name=health___type___uwb_firmware,json=healthTypeUwbFirmware,proto3" json:"health___type___uwb_firmware,omitempty"`
-	Health__Type__UwbConfig              int64                  `protobuf:"varint,3,opt,name=health___type___uwb_config,json=healthTypeUwbConfig,proto3" json:"health___type___uwb_config,omitempty"`
-	Health__Type__GnssComm               int64                  `protobuf:"varint,4,opt,name=health___type___gnss_comm,json=healthTypeGnssComm,proto3" json:"health___type___gnss_comm,omitempty"`
-	Health__Type__UbxFirmware            int64                  `protobuf:"varint,5,opt,name=health___type___ubx_firmware,json=healthTypeUbxFirmware,proto3" json:"health___type___ubx_firmware,omitempty"`
-	Health__Type__UbxConfig              int64                  `protobuf:"varint,6,opt,name=health___type___ubx_config,json=healthTypeUbxConfig,proto3" json:"health___type___ubx_config,omitempty"`
-	Health__Type__ActorsStartup          int64                  `protobuf:"varint,7,opt,name=health___type___actors_startup,json=healthTypeActorsStartup,proto3" json:"health___type___actors_startup,omitempty"`
-	SntpUpdates                          int64                  `protobuf:"varint,8,opt,name=sntp_updates,json=sntpUpdates,proto3" json:"sntp_updates,omitempty"`                                                                                   // Number of SNTP time updates
-	FreeHeapBytes                        int64                  `protobuf:"varint,9,opt,name=free_heap_bytes,json=freeHeapBytes,proto3" json:"free_heap_bytes,omitempty"`                                                                           // Free heap (bytes)
-	SystemTimeSeconds                    float64                `protobuf:"fixed64,10,opt,name=system_time_seconds,json=systemTimeSeconds,proto3" json:"system_time_seconds,omitempty"`                                                             // System time in seconds since 1970 UTC
-	WifiRssiDbm                          float64                `protobuf:"fixed64,11,opt,name=wifi_rssi_dbm,json=wifiRssiDbm,proto3" json:"wifi_rssi_dbm,omitempty"`                                                                               // Wifi RSSI (dBm), NAN if not connected
-	WifiAp                               int64                  `protobuf:"varint,12,opt,name=wifi_ap,json=wifiAp,proto3" json:"wifi_ap,omitempty"`                                                                                                 // Last two bytes of connected AP MAC address as a number
-	GnssNumSats__System__Gps             int64                  `protobuf:"varint,13,opt,name=gnss_num_sats___system___gps,json=gnssNumSatsSystemGps,proto3" json:"gnss_num_sats___system___gps,omitempty"`                                         // number of satellites in view (GPS)
-	GnssNumSats__System__Glonass         int64                  `protobuf:"varint,14,opt,name=gnss_num_sats___system___glonass,json=gnssNumSatsSystemGlonass,proto3" json:"gnss_num_sats___system___glonass,omitempty"`                             // number of satellites in view (GLONASS)
-	GnssNumSats__System__Beidou          int64                  `protobuf:"varint,15,opt,name=gnss_num_sats___system___beidou,json=gnssNumSatsSystemBeidou,proto3" json:"gnss_num_sats___system___beidou,omitempty"`                                // number of satellites in view (Beidou)
-	GnssNumSats__System__Galileo         int64                  `protobuf:"varint,16,opt,name=gnss_num_sats___system___galileo,json=gnssNumSatsSystemGalileo,proto3" json:"gnss_num_sats___system___galileo,omitempty"`                             // number of satellites in view (Galileo)
-	GnssNumSats__System__Qzss            int64                  `protobuf:"varint,17,opt,name=gnss_num_sats___system___qzss,json=gnssNumSatsSystemQzss,proto3" json:"gnss_num_sats___system___qzss,omitempty"`                                      // number of satellites in view (QZSS)
-	GnssUartErrors__Type__HwFifo         int64                  `protobuf:"varint,21,opt,name=gnss_uart_errors___type___hw_fifo,json=gnssUartErrorsTypeHwFifo,proto3" json:"gnss_uart_errors___type___hw_fifo,omitempty"`                           // GNSS UART HW FIFO full
-	GnssUartErrors__Type__BufFull        int64                  `protobuf:"varint,22,opt,name=gnss_uart_errors___type___buf_full,json=gnssUartErrorsTypeBufFull,proto3" json:"gnss_uart_errors___type___buf_full,omitempty"`                        // GNSS UART buffer full, data lost
-	GnssUartErrors__Type__Char           int64                  `protobuf:"varint,23,opt,name=gnss_uart_errors___type___char,json=gnssUartErrorsTypeChar,proto3" json:"gnss_uart_errors___type___char,omitempty"`                                   // GNSS UART character errors, e.g. framing errors
-	GnssNumSv                            int64                  `protobuf:"varint,30,opt,name=gnss_num_sv,json=gnssNumSv,proto3" json:"gnss_num_sv,omitempty"`                                                                                      // Number of satellites used in fix
-	GnssPga__Block__Rf1                  int64                  `protobuf:"varint,31,opt,name=gnss_pga___block___rf1,json=gnssPgaBlockRf1,proto3" json:"gnss_pga___block___rf1,omitempty"`                                                          // gain of programmable amplifier for RF band 1 (db)
-	GnssPga__Block__Rf2                  int64                  `protobuf:"varint,32,opt,name=gnss_pga___block___rf2,json=gnssPgaBlockRf2,proto3" json:"gnss_pga___block___rf2,omitempty"`                                                          // gain of programmable amplifier for RF band 2 (db)
-	UbxSensorFusionStatusEnum            int64                  `protobuf:"varint,33,opt,name=ubx_sensor_fusion_status_enum,json=ubxSensorFusionStatusEnum,proto3" json:"ubx_sensor_fusion_status_enum,omitempty"`                                  // UBX Sensor fusion status (0=init 1=fusion 2=suspended 3=disabled)
-	UbxRefStationId                      int64                  `protobuf:"varint,34,opt,name=ubx_ref_station_id,json=ubxRefStationId,proto3" json:"ubx_ref_station_id,omitempty"`                                                                  // UBX GNSS reference station. May not be updated if no reference station
-	NtripIsConnected                     int64                  `protobuf:"varint,35,opt,name=ntrip_is_connected,json=ntripIsConnected,proto3" json:"ntrip_is_connected,omitempty"`                                                                 // Has Connection to NTRIP Caster
-	NtripTransferBytes__Direction__Send  int64                  `protobuf:"varint,36,opt,name=ntrip_transfer_bytes___direction___send,json=ntripTransferBytesDirectionSend,proto3" json:"ntrip_transfer_bytes___direction___send,omitempty"`        // Bytes sent to NTRIP Caster
-	NtripTransferBytes__Direction__Recv  int64                  `protobuf:"varint,37,opt,name=ntrip_transfer_bytes___direction___recv,json=ntripTransferBytesDirectionRecv,proto3" json:"ntrip_transfer_bytes___direction___recv,omitempty"`        // Bytes received from NTRIP Caster
-	LsiIsConnected                       int64                  `protobuf:"varint,41,opt,name=lsi_is_connected,json=lsiIsConnected,proto3" json:"lsi_is_connected,omitempty"`                                                                       // Localization Server Interface gets ACKs from server
-	LsiAcksMissed                        int64                  `protobuf:"varint,42,opt,name=lsi_acks_missed,json=lsiAcksMissed,proto3" json:"lsi_acks_missed,omitempty"`                                                                          // Localization Server Interface number of missed ACKs from server
-	UbxBootTypeEnum                      int64                  `protobuf:"varint,43,opt,name=ubx_boot_type_enum,json=ubxBootTypeEnum,proto3" json:"ubx_boot_type_enum,omitempty"`                                                                  // UBX Boot type (0=unknown, 1=cold-start, 2=watchdog, 3=hardware reset, 4=hardware backup, 5=software backup, 6=software reset, 7=vio fail, 8=vdd_x fail, 9=vdd_rf fail, 10=v_core_high fail, 11=system reset)
-	UbxRuntime                           int64                  `protobuf:"varint,44,opt,name=ubx_runtime,json=ubxRuntime,proto3" json:"ubx_runtime,omitempty"`                                                                                     // UBX Runtime in seconds
-	UbxSensorFusionDetail__Type__WtInit  int64                  `protobuf:"varint,45,opt,name=ubx_sensor_fusion_detail___type___wt_init,json=ubxSensorFusionDetailTypeWtInit,proto3" json:"ubx_sensor_fusion_detail___type___wt_init,omitempty"`    // WT Initialization status (0=off, 1=initializing, 2=initialized)
-	UbxSensorFusionDetail__Type__MntAlg  int64                  `protobuf:"varint,46,opt,name=ubx_sensor_fusion_detail___type___mnt_alg,json=ubxSensorFusionDetailTypeMntAlg,proto3" json:"ubx_sensor_fusion_detail___type___mnt_alg,omitempty"`    // Automatic IMU MntAlg status (0=off, 1=initializing, 2=initialized, 3=initialized)
-	UbxSensorFusionDetail__Type__InsInit int64                  `protobuf:"varint,47,opt,name=ubx_sensor_fusion_detail___type___ins_init,json=ubxSensorFusionDetailTypeInsInit,proto3" json:"ubx_sensor_fusion_detail___type___ins_init,omitempty"` // INS Initialization status (0=off, 1=initializing, 2=initialized)
-	UbxSensorFusionDetail__Type__ImuInit int64                  `protobuf:"varint,48,opt,name=ubx_sensor_fusion_detail___type___imu_init,json=ubxSensorFusionDetailTypeImuInit,proto3" json:"ubx_sensor_fusion_detail___type___imu_init,omitempty"` // INS State (0=off, 1=initializing, 2=initialized)
-	SensorFusionState                    int64                  `protobuf:"varint,49,opt,name=sensor_fusion_state,json=sensorFusionState,proto3" json:"sensor_fusion_state,omitempty"`                                                              // Sensor Fusion State (0=NONE, 1=UWB, 2=GNSS, 3=UWB-to-GNSS)
-	UwbNumSats                           int64                  `protobuf:"varint,50,opt,name=uwb_num_sats,json=uwbNumSats,proto3" json:"uwb_num_sats,omitempty"`                                                                                   // Number of UWB satlets in view
-	UwbSat__Type___1Addr                 int64                  `protobuf:"varint,51,opt,name=uwb_sat___type___1_addr,json=uwbSatType1Addr,proto3" json:"uwb_sat___type___1_addr,omitempty"`                                                        // Address of UWB Satlet 1
-	UwbSat__Type___1Rssi                 int64                  `protobuf:"varint,52,opt,name=uwb_sat___type___1_rssi,json=uwbSatType1Rssi,proto3" json:"uwb_sat___type___1_rssi,omitempty"`                                                        // RSSI of UWB Satlet 1 (dBm)
-	UwbSat__Type___1Nlos                 int64                  `protobuf:"varint,53,opt,name=uwb_sat___type___1_nlos,json=uwbSatType1Nlos,proto3" json:"uwb_sat___type___1_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 1 (0=LOS 1=NLOS)
-	UwbSat__Type___2Addr                 int64                  `protobuf:"varint,54,opt,name=uwb_sat___type___2_addr,json=uwbSatType2Addr,proto3" json:"uwb_sat___type___2_addr,omitempty"`                                                        // Address of UWB Satlet 2
-	UwbSat__Type___2Rssi                 int64                  `protobuf:"varint,55,opt,name=uwb_sat___type___2_rssi,json=uwbSatType2Rssi,proto3" json:"uwb_sat___type___2_rssi,omitempty"`                                                        // RSSI of UWB Satlet 2 (dBm)
-	UwbSat__Type___2Nlos                 int64                  `protobuf:"varint,56,opt,name=uwb_sat___type___2_nlos,json=uwbSatType2Nlos,proto3" json:"uwb_sat___type___2_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 2 (0=LOS 1=NLOS)
-	UwbSat__Type___3Addr                 int64                  `protobuf:"varint,57,opt,name=uwb_sat___type___3_addr,json=uwbSatType3Addr,proto3" json:"uwb_sat___type___3_addr,omitempty"`                                                        // Address of UWB Satlet 3
-	UwbSat__Type___3Rssi                 int64                  `protobuf:"varint,58,opt,name=uwb_sat___type___3_rssi,json=uwbSatType3Rssi,proto3" json:"uwb_sat___type___3_rssi,omitempty"`                                                        // RSSI of UWB Satlet 3 (dBm)
-	UwbSat__Type___3Nlos                 int64                  `protobuf:"varint,59,opt,name=uwb_sat___type___3_nlos,json=uwbSatType3Nlos,proto3" json:"uwb_sat___type___3_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 3 (0=LOS 1=NLOS)
-	UwbSat__Type___4Addr                 int64                  `protobuf:"varint,60,opt,name=uwb_sat___type___4_addr,json=uwbSatType4Addr,proto3" json:"uwb_sat___type___4_addr,omitempty"`                                                        // Address of UWB Satlet 4
-	UwbSat__Type___4Rssi                 int64                  `protobuf:"varint,61,opt,name=uwb_sat___type___4_rssi,json=uwbSatType4Rssi,proto3" json:"uwb_sat___type___4_rssi,omitempty"`                                                        // RSSI of UWB Satlet 4 (dBm)
-	UwbSat__Type___4Nlos                 int64                  `protobuf:"varint,62,opt,name=uwb_sat___type___4_nlos,json=uwbSatType4Nlos,proto3" json:"uwb_sat___type___4_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 4 (0=LOS 1=NLOS)
-	UwbSat__Type___5Addr                 int64                  `protobuf:"varint,63,opt,name=uwb_sat___type___5_addr,json=uwbSatType5Addr,proto3" json:"uwb_sat___type___5_addr,omitempty"`                                                        // Address of UWB Satlet 5
-	UwbSat__Type___5Rssi                 int64                  `protobuf:"varint,64,opt,name=uwb_sat___type___5_rssi,json=uwbSatType5Rssi,proto3" json:"uwb_sat___type___5_rssi,omitempty"`                                                        // RSSI of UWB Satlet 5 (dBm)
-	UwbSat__Type___5Nlos                 int64                  `protobuf:"varint,65,opt,name=uwb_sat___type___5_nlos,json=uwbSatType5Nlos,proto3" json:"uwb_sat___type___5_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 5 (0=LOS 1=NLOS)
-	UwbSat__Type___6Addr                 int64                  `protobuf:"varint,66,opt,name=uwb_sat___type___6_addr,json=uwbSatType6Addr,proto3" json:"uwb_sat___type___6_addr,omitempty"`                                                        // Address of UWB Satlet 6
-	UwbSat__Type___6Rssi                 int64                  `protobuf:"varint,67,opt,name=uwb_sat___type___6_rssi,json=uwbSatType6Rssi,proto3" json:"uwb_sat___type___6_rssi,omitempty"`                                                        // RSSI of UWB Satlet 6 (dBm)
-	UwbSat__Type___6Nlos                 int64                  `protobuf:"varint,68,opt,name=uwb_sat___type___6_nlos,json=uwbSatType6Nlos,proto3" json:"uwb_sat___type___6_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 6 (0=LOS 1=NLOS)
-	CpuLoadPercent__Cpu___0              int64                  `protobuf:"varint,69,opt,name=cpu_load_percent___cpu___0,json=cpuLoadPercentCpu0,proto3" json:"cpu_load_percent___cpu___0,omitempty"`                                               // CPU Load of CPU 0 in percent
-	CpuLoadPercent__Cpu___1              int64                  `protobuf:"varint,70,opt,name=cpu_load_percent___cpu___1,json=cpuLoadPercentCpu1,proto3" json:"cpu_load_percent___cpu___1,omitempty"`                                               // CPU Load of CPU 1 in percent
-	UptimeSeconds                        int64                  `protobuf:"varint,71,opt,name=uptime_seconds,json=uptimeSeconds,proto3" json:"uptime_seconds,omitempty"`                                                                            // Uptime in seconds since last reboot
-	SleepManagerState                    int64                  `protobuf:"varint,72,opt,name=sleep_manager_state,json=sleepManagerState,proto3" json:"sleep_manager_state,omitempty"`                                                              // Sleep Manager State (0=UNDEF, 1=DISABLED, 2=NORMAL, 3=WANT_SLEEP, 4=WANT_SLEEP_CONFIRM, 5=PREPARE_SLEEP, 6=SLEEP, 7=WAKE)
-	LastPowerCutUnixSeconds              int64                  `protobuf:"varint,73,opt,name=last_power_cut_unix_seconds,json=lastPowerCutUnixSeconds,proto3" json:"last_power_cut_unix_seconds,omitempty"`                                        // Last power cut time in seconds since 1.1.1970 UTC
-	MileageMm                            int64                  `protobuf:"varint,74,opt,name=mileage_mm,json=mileageMm,proto3" json:"mileage_mm,omitempty"`                                                                                        // Traveled distance in millimeters
-	ResetCount__Type__Poweron            int64                  `protobuf:"varint,80,opt,name=reset_count___type___poweron,json=resetCountTypePoweron,proto3" json:"reset_count___type___poweron,omitempty"`                                        // Number of power-on resets
-	ResetCount__Type__Software           int64                  `protobuf:"varint,81,opt,name=reset_count___type___software,json=resetCountTypeSoftware,proto3" json:"reset_count___type___software,omitempty"`                                     // Number of software resets
-	ResetCount__Type__Panic              int64                  `protobuf:"varint,82,opt,name=reset_count___type___panic,json=resetCountTypePanic,proto3" json:"reset_count___type___panic,omitempty"`                                              // Number of panic resets
-	ResetCount__Type__Wd                 int64                  `protobuf:"varint,83,opt,name=reset_count___type___wd,json=resetCountTypeWd,proto3" json:"reset_count___type___wd,omitempty"`                                                       // Number of watchdog resets (interupt, task or other wd)
-	ResetCount__Type__Brownout           int64                  `protobuf:"varint,84,opt,name=reset_count___type___brownout,json=resetCountTypeBrownout,proto3" json:"reset_count___type___brownout,omitempty"`                                     // Number of brownout resets
-	ResetCount__Type__Pwrglitch          int64                  `protobuf:"varint,85,opt,name=reset_count___type___pwrglitch,json=resetCountTypePwrglitch,proto3" json:"reset_count___type___pwrglitch,omitempty"`                                  // Number of power glitch resets
-	ResetCount__Type__Unknown            int64                  `protobuf:"varint,86,opt,name=reset_count___type___unknown,json=resetCountTypeUnknown,proto3" json:"reset_count___type___unknown,omitempty"`                                        // Number of unknown (other) resets
-	UwbTachoSpeed                        float64                `protobuf:"fixed64,87,opt,name=uwb_tacho_speed,json=uwbTachoSpeed,proto3" json:"uwb_tacho_speed,omitempty"`                                                                         // Tacho speed from UWB subsystem in m/s (always positive)
-	UwbPanId                             int64                  `protobuf:"varint,88,opt,name=uwb_pan_id,json=uwbPanId,proto3" json:"uwb_pan_id,omitempty"`                                                                                         // UWB PAN ID from Status Report
-	unknownFields                        protoimpl.UnknownFields
-	sizeCache                            protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"open.v1"`
+	Health__Type__UwbComm       int64                  `protobuf:"varint,1,opt,name=health___type___uwb_comm,json=healthTypeUwbComm,proto3" json:"health___type___uwb_comm,omitempty"`
+	Health__Type__UwbFirmware   int64                  `protobuf:"varint,2,opt,name=health___type___uwb_firmware,json=healthTypeUwbFirmware,proto3" json:"health___type___uwb_firmware,omitempty"`
+	Health__Type__UwbConfig     int64                  `protobuf:"varint,3,opt,name=health___type___uwb_config,json=healthTypeUwbConfig,proto3" json:"health___type___uwb_config,omitempty"`
+	Health__Type__GnssComm      int64                  `protobuf:"varint,4,opt,name=health___type___gnss_comm,json=healthTypeGnssComm,proto3" json:"health___type___gnss_comm,omitempty"`
+	Health__Type__UbxFirmware   int64                  `protobuf:"varint,5,opt,name=health___type___ubx_firmware,json=healthTypeUbxFirmware,proto3" json:"health___type___ubx_firmware,omitempty"`
+	Health__Type__UbxConfig     int64                  `protobuf:"varint,6,opt,name=health___type___ubx_config,json=healthTypeUbxConfig,proto3" json:"health___type___ubx_config,omitempty"`
+	Health__Type__ActorsStartup int64                  `protobuf:"varint,7,opt,name=health___type___actors_startup,json=healthTypeActorsStartup,proto3" json:"health___type___actors_startup,omitempty"`
+	SntpUpdates                 int64                  `protobuf:"varint,8,opt,name=sntp_updates,json=sntpUpdates,proto3" json:"sntp_updates,omitempty"`                       // Number of SNTP time updates
+	FreeHeapBytes               int64                  `protobuf:"varint,9,opt,name=free_heap_bytes,json=freeHeapBytes,proto3" json:"free_heap_bytes,omitempty"`               // Free heap (bytes)
+	SystemTimeSeconds           float64                `protobuf:"fixed64,10,opt,name=system_time_seconds,json=systemTimeSeconds,proto3" json:"system_time_seconds,omitempty"` // System time in seconds since 1970 UTC
+	WifiRssiDbm                 float64                `protobuf:"fixed64,11,opt,name=wifi_rssi_dbm,json=wifiRssiDbm,proto3" json:"wifi_rssi_dbm,omitempty"`                   // Wifi RSSI (dBm), NAN if not connected
+	// Last two bytes of connected AP MAC address as a number.
+	// Deprecated: replaced by wifi_bssid. Once nothing reads it and all devices send wifi_bssid, remove it and reserve
+	// its number and name.
+	//
+	// Deprecated: Marked as deprecated in tracelet.proto.
+	WifiAp                               int64   `protobuf:"varint,12,opt,name=wifi_ap,json=wifiAp,proto3" json:"wifi_ap,omitempty"`
+	GnssNumSats__System__Gps             int64   `protobuf:"varint,13,opt,name=gnss_num_sats___system___gps,json=gnssNumSatsSystemGps,proto3" json:"gnss_num_sats___system___gps,omitempty"`                                         // number of satellites in view (GPS)
+	GnssNumSats__System__Glonass         int64   `protobuf:"varint,14,opt,name=gnss_num_sats___system___glonass,json=gnssNumSatsSystemGlonass,proto3" json:"gnss_num_sats___system___glonass,omitempty"`                             // number of satellites in view (GLONASS)
+	GnssNumSats__System__Beidou          int64   `protobuf:"varint,15,opt,name=gnss_num_sats___system___beidou,json=gnssNumSatsSystemBeidou,proto3" json:"gnss_num_sats___system___beidou,omitempty"`                                // number of satellites in view (Beidou)
+	GnssNumSats__System__Galileo         int64   `protobuf:"varint,16,opt,name=gnss_num_sats___system___galileo,json=gnssNumSatsSystemGalileo,proto3" json:"gnss_num_sats___system___galileo,omitempty"`                             // number of satellites in view (Galileo)
+	GnssNumSats__System__Qzss            int64   `protobuf:"varint,17,opt,name=gnss_num_sats___system___qzss,json=gnssNumSatsSystemQzss,proto3" json:"gnss_num_sats___system___qzss,omitempty"`                                      // number of satellites in view (QZSS)
+	GnssUartErrors__Type__HwFifo         int64   `protobuf:"varint,21,opt,name=gnss_uart_errors___type___hw_fifo,json=gnssUartErrorsTypeHwFifo,proto3" json:"gnss_uart_errors___type___hw_fifo,omitempty"`                           // GNSS UART HW FIFO full
+	GnssUartErrors__Type__BufFull        int64   `protobuf:"varint,22,opt,name=gnss_uart_errors___type___buf_full,json=gnssUartErrorsTypeBufFull,proto3" json:"gnss_uart_errors___type___buf_full,omitempty"`                        // GNSS UART buffer full, data lost
+	GnssUartErrors__Type__Char           int64   `protobuf:"varint,23,opt,name=gnss_uart_errors___type___char,json=gnssUartErrorsTypeChar,proto3" json:"gnss_uart_errors___type___char,omitempty"`                                   // GNSS UART character errors, e.g. framing errors
+	GnssNumSv                            int64   `protobuf:"varint,30,opt,name=gnss_num_sv,json=gnssNumSv,proto3" json:"gnss_num_sv,omitempty"`                                                                                      // Number of satellites used in fix
+	GnssPga__Block__Rf1                  int64   `protobuf:"varint,31,opt,name=gnss_pga___block___rf1,json=gnssPgaBlockRf1,proto3" json:"gnss_pga___block___rf1,omitempty"`                                                          // gain of programmable amplifier for RF band 1 (db)
+	GnssPga__Block__Rf2                  int64   `protobuf:"varint,32,opt,name=gnss_pga___block___rf2,json=gnssPgaBlockRf2,proto3" json:"gnss_pga___block___rf2,omitempty"`                                                          // gain of programmable amplifier for RF band 2 (db)
+	UbxSensorFusionStatusEnum            int64   `protobuf:"varint,33,opt,name=ubx_sensor_fusion_status_enum,json=ubxSensorFusionStatusEnum,proto3" json:"ubx_sensor_fusion_status_enum,omitempty"`                                  // UBX Sensor fusion status (0=init 1=fusion 2=suspended 3=disabled)
+	UbxRefStationId                      int64   `protobuf:"varint,34,opt,name=ubx_ref_station_id,json=ubxRefStationId,proto3" json:"ubx_ref_station_id,omitempty"`                                                                  // UBX GNSS reference station. May not be updated if no reference station
+	NtripIsConnected                     int64   `protobuf:"varint,35,opt,name=ntrip_is_connected,json=ntripIsConnected,proto3" json:"ntrip_is_connected,omitempty"`                                                                 // Has Connection to NTRIP Caster
+	NtripTransferBytes__Direction__Send  int64   `protobuf:"varint,36,opt,name=ntrip_transfer_bytes___direction___send,json=ntripTransferBytesDirectionSend,proto3" json:"ntrip_transfer_bytes___direction___send,omitempty"`        // Bytes sent to NTRIP Caster
+	NtripTransferBytes__Direction__Recv  int64   `protobuf:"varint,37,opt,name=ntrip_transfer_bytes___direction___recv,json=ntripTransferBytesDirectionRecv,proto3" json:"ntrip_transfer_bytes___direction___recv,omitempty"`        // Bytes received from NTRIP Caster
+	LsiIsConnected                       int64   `protobuf:"varint,41,opt,name=lsi_is_connected,json=lsiIsConnected,proto3" json:"lsi_is_connected,omitempty"`                                                                       // Localization Server Interface gets ACKs from server
+	LsiAcksMissed                        int64   `protobuf:"varint,42,opt,name=lsi_acks_missed,json=lsiAcksMissed,proto3" json:"lsi_acks_missed,omitempty"`                                                                          // Localization Server Interface number of missed ACKs from server
+	UbxBootTypeEnum                      int64   `protobuf:"varint,43,opt,name=ubx_boot_type_enum,json=ubxBootTypeEnum,proto3" json:"ubx_boot_type_enum,omitempty"`                                                                  // UBX Boot type (0=unknown, 1=cold-start, 2=watchdog, 3=hardware reset, 4=hardware backup, 5=software backup, 6=software reset, 7=vio fail, 8=vdd_x fail, 9=vdd_rf fail, 10=v_core_high fail, 11=system reset)
+	UbxRuntime                           int64   `protobuf:"varint,44,opt,name=ubx_runtime,json=ubxRuntime,proto3" json:"ubx_runtime,omitempty"`                                                                                     // UBX Runtime in seconds
+	UbxSensorFusionDetail__Type__WtInit  int64   `protobuf:"varint,45,opt,name=ubx_sensor_fusion_detail___type___wt_init,json=ubxSensorFusionDetailTypeWtInit,proto3" json:"ubx_sensor_fusion_detail___type___wt_init,omitempty"`    // WT Initialization status (0=off, 1=initializing, 2=initialized)
+	UbxSensorFusionDetail__Type__MntAlg  int64   `protobuf:"varint,46,opt,name=ubx_sensor_fusion_detail___type___mnt_alg,json=ubxSensorFusionDetailTypeMntAlg,proto3" json:"ubx_sensor_fusion_detail___type___mnt_alg,omitempty"`    // Automatic IMU MntAlg status (0=off, 1=initializing, 2=initialized, 3=initialized)
+	UbxSensorFusionDetail__Type__InsInit int64   `protobuf:"varint,47,opt,name=ubx_sensor_fusion_detail___type___ins_init,json=ubxSensorFusionDetailTypeInsInit,proto3" json:"ubx_sensor_fusion_detail___type___ins_init,omitempty"` // INS Initialization status (0=off, 1=initializing, 2=initialized)
+	UbxSensorFusionDetail__Type__ImuInit int64   `protobuf:"varint,48,opt,name=ubx_sensor_fusion_detail___type___imu_init,json=ubxSensorFusionDetailTypeImuInit,proto3" json:"ubx_sensor_fusion_detail___type___imu_init,omitempty"` // INS State (0=off, 1=initializing, 2=initialized)
+	SensorFusionState                    int64   `protobuf:"varint,49,opt,name=sensor_fusion_state,json=sensorFusionState,proto3" json:"sensor_fusion_state,omitempty"`                                                              // Sensor Fusion State (0=NONE, 1=UWB, 2=GNSS, 3=UWB-to-GNSS)
+	UwbNumSats                           int64   `protobuf:"varint,50,opt,name=uwb_num_sats,json=uwbNumSats,proto3" json:"uwb_num_sats,omitempty"`                                                                                   // Number of UWB satlets in view
+	UwbSat__Type___1Addr                 int64   `protobuf:"varint,51,opt,name=uwb_sat___type___1_addr,json=uwbSatType1Addr,proto3" json:"uwb_sat___type___1_addr,omitempty"`                                                        // Address of UWB Satlet 1
+	UwbSat__Type___1Rssi                 int64   `protobuf:"varint,52,opt,name=uwb_sat___type___1_rssi,json=uwbSatType1Rssi,proto3" json:"uwb_sat___type___1_rssi,omitempty"`                                                        // RSSI of UWB Satlet 1 (dBm)
+	UwbSat__Type___1Nlos                 int64   `protobuf:"varint,53,opt,name=uwb_sat___type___1_nlos,json=uwbSatType1Nlos,proto3" json:"uwb_sat___type___1_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 1 (0=LOS 1=NLOS)
+	UwbSat__Type___2Addr                 int64   `protobuf:"varint,54,opt,name=uwb_sat___type___2_addr,json=uwbSatType2Addr,proto3" json:"uwb_sat___type___2_addr,omitempty"`                                                        // Address of UWB Satlet 2
+	UwbSat__Type___2Rssi                 int64   `protobuf:"varint,55,opt,name=uwb_sat___type___2_rssi,json=uwbSatType2Rssi,proto3" json:"uwb_sat___type___2_rssi,omitempty"`                                                        // RSSI of UWB Satlet 2 (dBm)
+	UwbSat__Type___2Nlos                 int64   `protobuf:"varint,56,opt,name=uwb_sat___type___2_nlos,json=uwbSatType2Nlos,proto3" json:"uwb_sat___type___2_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 2 (0=LOS 1=NLOS)
+	UwbSat__Type___3Addr                 int64   `protobuf:"varint,57,opt,name=uwb_sat___type___3_addr,json=uwbSatType3Addr,proto3" json:"uwb_sat___type___3_addr,omitempty"`                                                        // Address of UWB Satlet 3
+	UwbSat__Type___3Rssi                 int64   `protobuf:"varint,58,opt,name=uwb_sat___type___3_rssi,json=uwbSatType3Rssi,proto3" json:"uwb_sat___type___3_rssi,omitempty"`                                                        // RSSI of UWB Satlet 3 (dBm)
+	UwbSat__Type___3Nlos                 int64   `protobuf:"varint,59,opt,name=uwb_sat___type___3_nlos,json=uwbSatType3Nlos,proto3" json:"uwb_sat___type___3_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 3 (0=LOS 1=NLOS)
+	UwbSat__Type___4Addr                 int64   `protobuf:"varint,60,opt,name=uwb_sat___type___4_addr,json=uwbSatType4Addr,proto3" json:"uwb_sat___type___4_addr,omitempty"`                                                        // Address of UWB Satlet 4
+	UwbSat__Type___4Rssi                 int64   `protobuf:"varint,61,opt,name=uwb_sat___type___4_rssi,json=uwbSatType4Rssi,proto3" json:"uwb_sat___type___4_rssi,omitempty"`                                                        // RSSI of UWB Satlet 4 (dBm)
+	UwbSat__Type___4Nlos                 int64   `protobuf:"varint,62,opt,name=uwb_sat___type___4_nlos,json=uwbSatType4Nlos,proto3" json:"uwb_sat___type___4_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 4 (0=LOS 1=NLOS)
+	UwbSat__Type___5Addr                 int64   `protobuf:"varint,63,opt,name=uwb_sat___type___5_addr,json=uwbSatType5Addr,proto3" json:"uwb_sat___type___5_addr,omitempty"`                                                        // Address of UWB Satlet 5
+	UwbSat__Type___5Rssi                 int64   `protobuf:"varint,64,opt,name=uwb_sat___type___5_rssi,json=uwbSatType5Rssi,proto3" json:"uwb_sat___type___5_rssi,omitempty"`                                                        // RSSI of UWB Satlet 5 (dBm)
+	UwbSat__Type___5Nlos                 int64   `protobuf:"varint,65,opt,name=uwb_sat___type___5_nlos,json=uwbSatType5Nlos,proto3" json:"uwb_sat___type___5_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 5 (0=LOS 1=NLOS)
+	UwbSat__Type___6Addr                 int64   `protobuf:"varint,66,opt,name=uwb_sat___type___6_addr,json=uwbSatType6Addr,proto3" json:"uwb_sat___type___6_addr,omitempty"`                                                        // Address of UWB Satlet 6
+	UwbSat__Type___6Rssi                 int64   `protobuf:"varint,67,opt,name=uwb_sat___type___6_rssi,json=uwbSatType6Rssi,proto3" json:"uwb_sat___type___6_rssi,omitempty"`                                                        // RSSI of UWB Satlet 6 (dBm)
+	UwbSat__Type___6Nlos                 int64   `protobuf:"varint,68,opt,name=uwb_sat___type___6_nlos,json=uwbSatType6Nlos,proto3" json:"uwb_sat___type___6_nlos,omitempty"`                                                        // non-line of sight indicator of UWB Satlet 6 (0=LOS 1=NLOS)
+	CpuLoadPercent__Cpu___0              int64   `protobuf:"varint,69,opt,name=cpu_load_percent___cpu___0,json=cpuLoadPercentCpu0,proto3" json:"cpu_load_percent___cpu___0,omitempty"`                                               // CPU Load of CPU 0 in percent
+	CpuLoadPercent__Cpu___1              int64   `protobuf:"varint,70,opt,name=cpu_load_percent___cpu___1,json=cpuLoadPercentCpu1,proto3" json:"cpu_load_percent___cpu___1,omitempty"`                                               // CPU Load of CPU 1 in percent
+	UptimeSeconds                        int64   `protobuf:"varint,71,opt,name=uptime_seconds,json=uptimeSeconds,proto3" json:"uptime_seconds,omitempty"`                                                                            // Uptime in seconds since last reboot
+	SleepManagerState                    int64   `protobuf:"varint,72,opt,name=sleep_manager_state,json=sleepManagerState,proto3" json:"sleep_manager_state,omitempty"`                                                              // Sleep Manager State (0=UNDEF, 1=DISABLED, 2=NORMAL, 3=WANT_SLEEP, 4=WANT_SLEEP_CONFIRM, 5=PREPARE_SLEEP, 6=SLEEP, 7=WAKE)
+	LastPowerCutUnixSeconds              int64   `protobuf:"varint,73,opt,name=last_power_cut_unix_seconds,json=lastPowerCutUnixSeconds,proto3" json:"last_power_cut_unix_seconds,omitempty"`                                        // Last power cut time in seconds since 1.1.1970 UTC
+	MileageMm                            int64   `protobuf:"varint,74,opt,name=mileage_mm,json=mileageMm,proto3" json:"mileage_mm,omitempty"`                                                                                        // Traveled distance in millimeters
+	ResetCount__Type__Poweron            int64   `protobuf:"varint,80,opt,name=reset_count___type___poweron,json=resetCountTypePoweron,proto3" json:"reset_count___type___poweron,omitempty"`                                        // Number of power-on resets
+	ResetCount__Type__Software           int64   `protobuf:"varint,81,opt,name=reset_count___type___software,json=resetCountTypeSoftware,proto3" json:"reset_count___type___software,omitempty"`                                     // Number of software resets (other than app resets)
+	ResetCount__Type__Panic              int64   `protobuf:"varint,82,opt,name=reset_count___type___panic,json=resetCountTypePanic,proto3" json:"reset_count___type___panic,omitempty"`                                              // Number of panic resets
+	ResetCount__Type__Wd                 int64   `protobuf:"varint,83,opt,name=reset_count___type___wd,json=resetCountTypeWd,proto3" json:"reset_count___type___wd,omitempty"`                                                       // Number of watchdog resets (interupt, task or other wd)
+	ResetCount__Type__Brownout           int64   `protobuf:"varint,84,opt,name=reset_count___type___brownout,json=resetCountTypeBrownout,proto3" json:"reset_count___type___brownout,omitempty"`                                     // Number of brownout resets
+	ResetCount__Type__Pwrglitch          int64   `protobuf:"varint,85,opt,name=reset_count___type___pwrglitch,json=resetCountTypePwrglitch,proto3" json:"reset_count___type___pwrglitch,omitempty"`                                  // Number of power glitch resets
+	ResetCount__Type__Lowmemory          int64   `protobuf:"varint,89,opt,name=reset_count___type___lowmemory,json=resetCountTypeLowmemory,proto3" json:"reset_count___type___lowmemory,omitempty"`                                  // Number of low memory resets
+	ResetCount__Type__Wififatal          int64   `protobuf:"varint,90,opt,name=reset_count___type___wififatal,json=resetCountTypeWififatal,proto3" json:"reset_count___type___wififatal,omitempty"`                                  // Number of WiFi fatal resets
+	ResetCount__Type__Sleepfatal         int64   `protobuf:"varint,91,opt,name=reset_count___type___sleepfatal,json=resetCountTypeSleepfatal,proto3" json:"reset_count___type___sleepfatal,omitempty"`                               // Number of sleep-manager fatal resets
+	ResetCount__Type__Unknown            int64   `protobuf:"varint,86,opt,name=reset_count___type___unknown,json=resetCountTypeUnknown,proto3" json:"reset_count___type___unknown,omitempty"`                                        // Number of unknown (other) resets
+	UwbTachoSpeed                        float64 `protobuf:"fixed64,87,opt,name=uwb_tacho_speed,json=uwbTachoSpeed,proto3" json:"uwb_tacho_speed,omitempty"`                                                                         // Tacho speed from UWB subsystem in m/s (always positive)
+	UwbPanId                             int64   `protobuf:"varint,88,opt,name=uwb_pan_id,json=uwbPanId,proto3" json:"uwb_pan_id,omitempty"`                                                                                         // UWB PAN ID from Status Report
+	// WLAN roaming. The counters start at 0 after every reset.
+	//
+	// Roaming state. The numbers are stable:
+	// 0=start (also during sleep), 1=connecting, 2=connected, 3=disconnecting to change the AP,
+	// 4=disconnecting for a user scan, 5=user scan while not connected, 6=user scan while connected,
+	// 7=roaming scan, 8=preparing sleep, 9=cancelling a stalled connection attempt, 10=idle (no WLAN credentials),
+	// 11=user scan while idle, 12=changing the AP by request of the current AP
+	WifiState           int64 `protobuf:"varint,92,opt,name=wifi_state,json=wifiState,proto3" json:"wifi_state,omitempty"`
+	WifiChannel         int64 `protobuf:"varint,93,opt,name=wifi_channel,json=wifiChannel,proto3" json:"wifi_channel,omitempty"`                           // Channel in use, 0 when not connected
+	WifiBssid           int64 `protobuf:"varint,94,opt,name=wifi_bssid,json=wifiBssid,proto3" json:"wifi_bssid,omitempty"`                                 // BSSID of the connected AP as a number (first byte is the most significant one), 0 when not connected
+	WifiApChanges       int64 `protobuf:"varint,95,opt,name=wifi_ap_changes,json=wifiApChanges,proto3" json:"wifi_ap_changes,omitempty"`                   // Successful changes to a different AP, for any reason
+	WifiLinkLosses      int64 `protobuf:"varint,96,opt,name=wifi_link_losses,json=wifiLinkLosses,proto3" json:"wifi_link_losses,omitempty"`                // Connections lost without a change planned by the tracelet or requested by the AP
+	WifiRoamingFailures int64 `protobuf:"varint,97,opt,name=wifi_roaming_failures,json=wifiRoamingFailures,proto3" json:"wifi_roaming_failures,omitempty"` // Planned changes where the chosen AP could not be connected
+	WifiRoamingScans    int64 `protobuf:"varint,98,opt,name=wifi_roaming_scans,json=wifiRoamingScans,proto3" json:"wifi_roaming_scans,omitempty"`          // Roaming scans started
+	WifiOfflineMs       int64 `protobuf:"varint,99,opt,name=wifi_offline_ms,json=wifiOfflineMs,proto3" json:"wifi_offline_ms,omitempty"`                   // Total time without a WLAN connection in ms, not counting sleep
+	// APs found by the roaming scans since about the last metrics sample, each with its latest values. Scans requested by
+	// a user are not included. All fields of an unused entry are 0.
+	WifiScanNumAps              int64 `protobuf:"varint,100,opt,name=wifi_scan_num_aps,json=wifiScanNumAps,proto3" json:"wifi_scan_num_aps,omitempty"`                                     // Number of APs found, including those that are not among the 6 strongest ones
+	WifiScanAp__Type___1Bssid   int64 `protobuf:"varint,101,opt,name=wifi_scan_ap___type___1_bssid,json=wifiScanApType1Bssid,proto3" json:"wifi_scan_ap___type___1_bssid,omitempty"`       // BSSID of found AP 1 as a number, see wifi_bssid (1 is the strongest AP)
+	WifiScanAp__Type___1Rssi    int64 `protobuf:"varint,102,opt,name=wifi_scan_ap___type___1_rssi,json=wifiScanApType1Rssi,proto3" json:"wifi_scan_ap___type___1_rssi,omitempty"`          // RSSI of found AP 1 (dBm)
+	WifiScanAp__Type___1Channel int64 `protobuf:"varint,103,opt,name=wifi_scan_ap___type___1_channel,json=wifiScanApType1Channel,proto3" json:"wifi_scan_ap___type___1_channel,omitempty"` // Channel of found AP 1
+	WifiScanAp__Type___1AgeMs   int64 `protobuf:"varint,104,opt,name=wifi_scan_ap___type___1_age_ms,json=wifiScanApType1AgeMs,proto3" json:"wifi_scan_ap___type___1_age_ms,omitempty"`     // Time from the scan that found AP 1 to the metrics sample (ms)
+	WifiScanAp__Type___2Bssid   int64 `protobuf:"varint,105,opt,name=wifi_scan_ap___type___2_bssid,json=wifiScanApType2Bssid,proto3" json:"wifi_scan_ap___type___2_bssid,omitempty"`       // BSSID of found AP 2 as a number, see wifi_bssid
+	WifiScanAp__Type___2Rssi    int64 `protobuf:"varint,106,opt,name=wifi_scan_ap___type___2_rssi,json=wifiScanApType2Rssi,proto3" json:"wifi_scan_ap___type___2_rssi,omitempty"`          // RSSI of found AP 2 (dBm)
+	WifiScanAp__Type___2Channel int64 `protobuf:"varint,107,opt,name=wifi_scan_ap___type___2_channel,json=wifiScanApType2Channel,proto3" json:"wifi_scan_ap___type___2_channel,omitempty"` // Channel of found AP 2
+	WifiScanAp__Type___2AgeMs   int64 `protobuf:"varint,108,opt,name=wifi_scan_ap___type___2_age_ms,json=wifiScanApType2AgeMs,proto3" json:"wifi_scan_ap___type___2_age_ms,omitempty"`     // Time from the scan that found AP 2 to the metrics sample (ms)
+	WifiScanAp__Type___3Bssid   int64 `protobuf:"varint,109,opt,name=wifi_scan_ap___type___3_bssid,json=wifiScanApType3Bssid,proto3" json:"wifi_scan_ap___type___3_bssid,omitempty"`       // BSSID of found AP 3 as a number, see wifi_bssid
+	WifiScanAp__Type___3Rssi    int64 `protobuf:"varint,110,opt,name=wifi_scan_ap___type___3_rssi,json=wifiScanApType3Rssi,proto3" json:"wifi_scan_ap___type___3_rssi,omitempty"`          // RSSI of found AP 3 (dBm)
+	WifiScanAp__Type___3Channel int64 `protobuf:"varint,111,opt,name=wifi_scan_ap___type___3_channel,json=wifiScanApType3Channel,proto3" json:"wifi_scan_ap___type___3_channel,omitempty"` // Channel of found AP 3
+	WifiScanAp__Type___3AgeMs   int64 `protobuf:"varint,112,opt,name=wifi_scan_ap___type___3_age_ms,json=wifiScanApType3AgeMs,proto3" json:"wifi_scan_ap___type___3_age_ms,omitempty"`     // Time from the scan that found AP 3 to the metrics sample (ms)
+	WifiScanAp__Type___4Bssid   int64 `protobuf:"varint,113,opt,name=wifi_scan_ap___type___4_bssid,json=wifiScanApType4Bssid,proto3" json:"wifi_scan_ap___type___4_bssid,omitempty"`       // BSSID of found AP 4 as a number, see wifi_bssid
+	WifiScanAp__Type___4Rssi    int64 `protobuf:"varint,114,opt,name=wifi_scan_ap___type___4_rssi,json=wifiScanApType4Rssi,proto3" json:"wifi_scan_ap___type___4_rssi,omitempty"`          // RSSI of found AP 4 (dBm)
+	WifiScanAp__Type___4Channel int64 `protobuf:"varint,115,opt,name=wifi_scan_ap___type___4_channel,json=wifiScanApType4Channel,proto3" json:"wifi_scan_ap___type___4_channel,omitempty"` // Channel of found AP 4
+	WifiScanAp__Type___4AgeMs   int64 `protobuf:"varint,116,opt,name=wifi_scan_ap___type___4_age_ms,json=wifiScanApType4AgeMs,proto3" json:"wifi_scan_ap___type___4_age_ms,omitempty"`     // Time from the scan that found AP 4 to the metrics sample (ms)
+	WifiScanAp__Type___5Bssid   int64 `protobuf:"varint,117,opt,name=wifi_scan_ap___type___5_bssid,json=wifiScanApType5Bssid,proto3" json:"wifi_scan_ap___type___5_bssid,omitempty"`       // BSSID of found AP 5 as a number, see wifi_bssid
+	WifiScanAp__Type___5Rssi    int64 `protobuf:"varint,118,opt,name=wifi_scan_ap___type___5_rssi,json=wifiScanApType5Rssi,proto3" json:"wifi_scan_ap___type___5_rssi,omitempty"`          // RSSI of found AP 5 (dBm)
+	WifiScanAp__Type___5Channel int64 `protobuf:"varint,119,opt,name=wifi_scan_ap___type___5_channel,json=wifiScanApType5Channel,proto3" json:"wifi_scan_ap___type___5_channel,omitempty"` // Channel of found AP 5
+	WifiScanAp__Type___5AgeMs   int64 `protobuf:"varint,120,opt,name=wifi_scan_ap___type___5_age_ms,json=wifiScanApType5AgeMs,proto3" json:"wifi_scan_ap___type___5_age_ms,omitempty"`     // Time from the scan that found AP 5 to the metrics sample (ms)
+	WifiScanAp__Type___6Bssid   int64 `protobuf:"varint,121,opt,name=wifi_scan_ap___type___6_bssid,json=wifiScanApType6Bssid,proto3" json:"wifi_scan_ap___type___6_bssid,omitempty"`       // BSSID of found AP 6 as a number, see wifi_bssid
+	WifiScanAp__Type___6Rssi    int64 `protobuf:"varint,122,opt,name=wifi_scan_ap___type___6_rssi,json=wifiScanApType6Rssi,proto3" json:"wifi_scan_ap___type___6_rssi,omitempty"`          // RSSI of found AP 6 (dBm)
+	WifiScanAp__Type___6Channel int64 `protobuf:"varint,123,opt,name=wifi_scan_ap___type___6_channel,json=wifiScanApType6Channel,proto3" json:"wifi_scan_ap___type___6_channel,omitempty"` // Channel of found AP 6
+	WifiScanAp__Type___6AgeMs   int64 `protobuf:"varint,124,opt,name=wifi_scan_ap___type___6_age_ms,json=wifiScanApType6AgeMs,proto3" json:"wifi_scan_ap___type___6_age_ms,omitempty"`     // Time from the scan that found AP 6 to the metrics sample (ms)
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *TraceletMetrics) Reset() {
@@ -443,6 +509,7 @@ func (x *TraceletMetrics) GetWifiRssiDbm() float64 {
 	return 0
 }
 
+// Deprecated: Marked as deprecated in tracelet.proto.
 func (x *TraceletMetrics) GetWifiAp() int64 {
 	if x != nil {
 		return x.WifiAp
@@ -842,6 +909,27 @@ func (x *TraceletMetrics) GetResetCount__Type__Pwrglitch() int64 {
 	return 0
 }
 
+func (x *TraceletMetrics) GetResetCount__Type__Lowmemory() int64 {
+	if x != nil {
+		return x.ResetCount__Type__Lowmemory
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetResetCount__Type__Wififatal() int64 {
+	if x != nil {
+		return x.ResetCount__Type__Wififatal
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetResetCount__Type__Sleepfatal() int64 {
+	if x != nil {
+		return x.ResetCount__Type__Sleepfatal
+	}
+	return 0
+}
+
 func (x *TraceletMetrics) GetResetCount__Type__Unknown() int64 {
 	if x != nil {
 		return x.ResetCount__Type__Unknown
@@ -859,6 +947,237 @@ func (x *TraceletMetrics) GetUwbTachoSpeed() float64 {
 func (x *TraceletMetrics) GetUwbPanId() int64 {
 	if x != nil {
 		return x.UwbPanId
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiState() int64 {
+	if x != nil {
+		return x.WifiState
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiChannel() int64 {
+	if x != nil {
+		return x.WifiChannel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiBssid() int64 {
+	if x != nil {
+		return x.WifiBssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiApChanges() int64 {
+	if x != nil {
+		return x.WifiApChanges
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiLinkLosses() int64 {
+	if x != nil {
+		return x.WifiLinkLosses
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiRoamingFailures() int64 {
+	if x != nil {
+		return x.WifiRoamingFailures
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiRoamingScans() int64 {
+	if x != nil {
+		return x.WifiRoamingScans
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiOfflineMs() int64 {
+	if x != nil {
+		return x.WifiOfflineMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanNumAps() int64 {
+	if x != nil {
+		return x.WifiScanNumAps
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___1Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___1Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___1Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___1Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___1Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___1Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___1AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___1AgeMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___2Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___2Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___2Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___2Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___2Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___2Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___2AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___2AgeMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___3Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___3Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___3Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___3Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___3Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___3Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___3AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___3AgeMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___4Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___4Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___4Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___4Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___4Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___4Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___4AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___4AgeMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___5Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___5Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___5Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___5Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___5Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___5Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___5AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___5AgeMs
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___6Bssid() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___6Bssid
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___6Rssi() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___6Rssi
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___6Channel() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___6Channel
+	}
+	return 0
+}
+
+func (x *TraceletMetrics) GetWifiScanAp__Type___6AgeMs() int64 {
+	if x != nil {
+		return x.WifiScanAp__Type___6AgeMs
 	}
 	return 0
 }
@@ -972,6 +1291,50 @@ func (x *TraceletToServer_Location) GetTemperature() float64 {
 	return 0
 }
 
+type TraceletToServer_RecoveryInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TraceletToServer_RecoveryInfo) Reset() {
+	*x = TraceletToServer_RecoveryInfo{}
+	mi := &file_tracelet_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TraceletToServer_RecoveryInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TraceletToServer_RecoveryInfo) ProtoMessage() {}
+
+func (x *TraceletToServer_RecoveryInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_tracelet_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TraceletToServer_RecoveryInfo.ProtoReflect.Descriptor instead.
+func (*TraceletToServer_RecoveryInfo) Descriptor() ([]byte, []int) {
+	return file_tracelet_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *TraceletToServer_RecoveryInfo) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
 type TraceletToServer_Location_Gnss struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// GNSS location valid. If false, the other fields are not valid
@@ -1000,14 +1363,17 @@ type TraceletToServer_Location_Gnss struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,12,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,11,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,11,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if this is the parked position (the most accurate position since the vehicle
+	// came to standstill) instead of a live one
+	Parked        bool `protobuf:"varint,13,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TraceletToServer_Location_Gnss) Reset() {
 	*x = TraceletToServer_Location_Gnss{}
-	mi := &file_tracelet_proto_msgTypes[4]
+	mi := &file_tracelet_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1019,7 +1385,7 @@ func (x *TraceletToServer_Location_Gnss) String() string {
 func (*TraceletToServer_Location_Gnss) ProtoMessage() {}
 
 func (x *TraceletToServer_Location_Gnss) ProtoReflect() protoreflect.Message {
-	mi := &file_tracelet_proto_msgTypes[4]
+	mi := &file_tracelet_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1119,6 +1485,13 @@ func (x *TraceletToServer_Location_Gnss) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Gnss) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 type TraceletToServer_Location_Uwb struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UWB location valid. If false, the other fields are not valid
@@ -1149,14 +1522,17 @@ type TraceletToServer_Location_Uwb struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,13,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,12,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,12,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if this is the parked position (the most accurate position since the vehicle
+	// came to standstill) instead of a live one
+	Parked        bool `protobuf:"varint,14,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TraceletToServer_Location_Uwb) Reset() {
 	*x = TraceletToServer_Location_Uwb{}
-	mi := &file_tracelet_proto_msgTypes[5]
+	mi := &file_tracelet_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1168,7 +1544,7 @@ func (x *TraceletToServer_Location_Uwb) String() string {
 func (*TraceletToServer_Location_Uwb) ProtoMessage() {}
 
 func (x *TraceletToServer_Location_Uwb) ProtoReflect() protoreflect.Message {
-	mi := &file_tracelet_proto_msgTypes[5]
+	mi := &file_tracelet_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1275,6 +1651,13 @@ func (x *TraceletToServer_Location_Uwb) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Uwb) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 type TraceletToServer_Location_Fused struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Fused location valid. If false, the other fields are not valid
@@ -1297,14 +1680,16 @@ type TraceletToServer_Location_Fused struct {
 	// heading precision in [deg]
 	HeadPrecision float32 `protobuf:"fixed32,10,opt,name=head_precision,json=headPrecision,proto3" json:"head_precision,omitempty"`
 	// speed in [m/s]
-	GroundSpeed   float64 `protobuf:"fixed64,9,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	GroundSpeed float64 `protobuf:"fixed64,9,opt,name=ground_speed,json=groundSpeed,proto3" json:"ground_speed,omitempty"`
+	// true if derived from a parked GNSS or UWB position
+	Parked        bool `protobuf:"varint,11,opt,name=parked,proto3" json:"parked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TraceletToServer_Location_Fused) Reset() {
 	*x = TraceletToServer_Location_Fused{}
-	mi := &file_tracelet_proto_msgTypes[6]
+	mi := &file_tracelet_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1316,7 +1701,7 @@ func (x *TraceletToServer_Location_Fused) String() string {
 func (*TraceletToServer_Location_Fused) ProtoMessage() {}
 
 func (x *TraceletToServer_Location_Fused) ProtoReflect() protoreflect.Message {
-	mi := &file_tracelet_proto_msgTypes[6]
+	mi := &file_tracelet_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1402,11 +1787,18 @@ func (x *TraceletToServer_Location_Fused) GetGroundSpeed() float64 {
 	return 0
 }
 
+func (x *TraceletToServer_Location_Fused) GetParked() bool {
+	if x != nil {
+		return x.Parked
+	}
+	return false
+}
+
 var File_tracelet_proto protoreflect.FileDescriptor
 
 const file_tracelet_proto_rawDesc = "" +
 	"\n" +
-	"\x0etracelet.proto\x12\btracelet\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd9\x0e\n" +
+	"\x0etracelet.proto\x12\btracelet\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x10\n" +
 	"\x10TraceletToServer\x12/\n" +
 	"\x04uuid\x18\b \x01(\v2\x1b.tracelet.TraceletMessageIDR\x04uuid\x12!\n" +
 	"\fipv4_address\x18\t \x01(\aR\vipv4Address\x12;\n" +
@@ -1415,10 +1807,11 @@ const file_tracelet_proto_rawDesc = "" +
 	"\vtracelet_id\x18\x03 \x01(\tR\n" +
 	"traceletId\x12\x1a\n" +
 	"\bignition\x18\x04 \x01(\bR\bignition\x12A\n" +
-	"\blocation\x18\x05 \x01(\v2#.tracelet.TraceletToServer.LocationH\x00R\blocation\x12)\n" +
+	"\blocation\x18\x05 \x01(\v2#.tracelet.TraceletToServer.LocationH\x00R\blocation\x12N\n" +
+	"\rrecovery_info\x18\x06 \x01(\v2'.tracelet.TraceletToServer.RecoveryInfoH\x00R\frecoveryInfo\x12)\n" +
 	"\x10firmware_version\x18\a \x01(\tR\x0ffirmwareVersion\x123\n" +
 	"\ametrics\x18\n" +
-	" \x01(\v2\x19.tracelet.TraceletMetricsR\ametrics\x1a\xcb\v\n" +
+	" \x01(\v2\x19.tracelet.TraceletMetricsR\ametrics\x1a\x93\f\n" +
 	"\bLocation\x12<\n" +
 	"\x04gnss\x18\x01 \x01(\v2(.tracelet.TraceletToServer.Location.GnssR\x04gnss\x129\n" +
 	"\x03uwb\x18\x02 \x01(\v2'.tracelet.TraceletToServer.Location.UwbR\x03uwb\x12?\n" +
@@ -1428,7 +1821,7 @@ const file_tracelet_proto_rawDesc = "" +
 	"\amileage\x18\x05 \x01(\x05R\amileage\x12\x1d\n" +
 	"\n" +
 	"mileage_mm\x18\t \x01(\x03R\tmileageMm\x12 \n" +
-	"\vtemperature\x18\x06 \x01(\x01R\vtemperature\x1a\xde\x02\n" +
+	"\vtemperature\x18\x06 \x01(\x01R\vtemperature\x1a\xf6\x02\n" +
 	"\x04Gnss\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1a\n" +
 	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
@@ -1444,7 +1837,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"head_valid\x18\n" +
 	" \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\f \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\v \x01(\x01R\vgroundSpeed\x1a\xe7\x02\n" +
+	"\fground_speed\x18\v \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\r \x01(\bR\x06parked\x1a\xff\x02\n" +
 	"\x03Uwb\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x01R\x01x\x12\f\n" +
@@ -1461,7 +1855,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"\n" +
 	"head_valid\x18\v \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\r \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\f \x01(\x01R\vgroundSpeed\x1a\xb2\x02\n" +
+	"\fground_speed\x18\f \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\x0e \x01(\bR\x06parked\x1a\xca\x02\n" +
 	"\x05Fused\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12\x1a\n" +
 	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
@@ -1475,14 +1870,17 @@ const file_tracelet_proto_rawDesc = "" +
 	"head_valid\x18\b \x01(\rR\theadValid\x12%\n" +
 	"\x0ehead_precision\x18\n" +
 	" \x01(\x02R\rheadPrecision\x12!\n" +
-	"\fground_speed\x18\t \x01(\x01R\vgroundSpeed\"G\n" +
+	"\fground_speed\x18\t \x01(\x01R\vgroundSpeed\x12\x16\n" +
+	"\x06parked\x18\v \x01(\bR\x06parked\"G\n" +
 	"\tDirection\x12\x10\n" +
 	"\fNO_DIRECTION\x10\x00\x12\x13\n" +
 	"\x0fCAB_A_DIRECTION\x10\x01\x12\x13\n" +
-	"\x0fCAB_B_DIRECTION\x10\x02B\x06\n" +
+	"\x0fCAB_B_DIRECTION\x10\x02\x1a(\n" +
+	"\fRecoveryInfo\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontentB\x06\n" +
 	"\x04type\")\n" +
 	"\x11TraceletMessageID\x12\x14\n" +
-	"\x05value\x18\x01 \x01(\fR\x05value\"\x8e\x1e\n" +
+	"\x05value\x18\x01 \x01(\fR\x05value\"\x89.\n" +
 	"\x0fTraceletMetrics\x123\n" +
 	"\x18health___type___uwb_comm\x18\x01 \x01(\x03R\x11healthTypeUwbComm\x12;\n" +
 	"\x1chealth___type___uwb_firmware\x18\x02 \x01(\x03R\x15healthTypeUwbFirmware\x127\n" +
@@ -1495,8 +1893,8 @@ const file_tracelet_proto_rawDesc = "" +
 	"\x0ffree_heap_bytes\x18\t \x01(\x03R\rfreeHeapBytes\x12.\n" +
 	"\x13system_time_seconds\x18\n" +
 	" \x01(\x01R\x11systemTimeSeconds\x12\"\n" +
-	"\rwifi_rssi_dbm\x18\v \x01(\x01R\vwifiRssiDbm\x12\x17\n" +
-	"\awifi_ap\x18\f \x01(\x03R\x06wifiAp\x12:\n" +
+	"\rwifi_rssi_dbm\x18\v \x01(\x01R\vwifiRssiDbm\x12\x1b\n" +
+	"\awifi_ap\x18\f \x01(\x03B\x02\x18\x01R\x06wifiAp\x12:\n" +
 	"\x1cgnss_num_sats___system___gps\x18\r \x01(\x03R\x14gnssNumSatsSystemGps\x12B\n" +
 	" gnss_num_sats___system___glonass\x18\x0e \x01(\x03R\x18gnssNumSatsSystemGlonass\x12@\n" +
 	"\x1fgnss_num_sats___system___beidou\x18\x0f \x01(\x03R\x17gnssNumSatsSystemBeidou\x12B\n" +
@@ -1555,11 +1953,49 @@ const file_tracelet_proto_rawDesc = "" +
 	"\x1areset_count___type___panic\x18R \x01(\x03R\x13resetCountTypePanic\x121\n" +
 	"\x17reset_count___type___wd\x18S \x01(\x03R\x10resetCountTypeWd\x12=\n" +
 	"\x1dreset_count___type___brownout\x18T \x01(\x03R\x16resetCountTypeBrownout\x12?\n" +
-	"\x1ereset_count___type___pwrglitch\x18U \x01(\x03R\x17resetCountTypePwrglitch\x12;\n" +
+	"\x1ereset_count___type___pwrglitch\x18U \x01(\x03R\x17resetCountTypePwrglitch\x12?\n" +
+	"\x1ereset_count___type___lowmemory\x18Y \x01(\x03R\x17resetCountTypeLowmemory\x12?\n" +
+	"\x1ereset_count___type___wififatal\x18Z \x01(\x03R\x17resetCountTypeWififatal\x12A\n" +
+	"\x1freset_count___type___sleepfatal\x18[ \x01(\x03R\x18resetCountTypeSleepfatal\x12;\n" +
 	"\x1creset_count___type___unknown\x18V \x01(\x03R\x15resetCountTypeUnknown\x12&\n" +
 	"\x0fuwb_tacho_speed\x18W \x01(\x01R\ruwbTachoSpeed\x12\x1c\n" +
 	"\n" +
-	"uwb_pan_id\x18X \x01(\x03R\buwbPanIdB\fZ\n" +
+	"uwb_pan_id\x18X \x01(\x03R\buwbPanId\x12\x1d\n" +
+	"\n" +
+	"wifi_state\x18\\ \x01(\x03R\twifiState\x12!\n" +
+	"\fwifi_channel\x18] \x01(\x03R\vwifiChannel\x12\x1d\n" +
+	"\n" +
+	"wifi_bssid\x18^ \x01(\x03R\twifiBssid\x12&\n" +
+	"\x0fwifi_ap_changes\x18_ \x01(\x03R\rwifiApChanges\x12(\n" +
+	"\x10wifi_link_losses\x18` \x01(\x03R\x0ewifiLinkLosses\x122\n" +
+	"\x15wifi_roaming_failures\x18a \x01(\x03R\x13wifiRoamingFailures\x12,\n" +
+	"\x12wifi_roaming_scans\x18b \x01(\x03R\x10wifiRoamingScans\x12&\n" +
+	"\x0fwifi_offline_ms\x18c \x01(\x03R\rwifiOfflineMs\x12)\n" +
+	"\x11wifi_scan_num_aps\x18d \x01(\x03R\x0ewifiScanNumAps\x12;\n" +
+	"\x1dwifi_scan_ap___type___1_bssid\x18e \x01(\x03R\x14wifiScanApType1Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___1_rssi\x18f \x01(\x03R\x13wifiScanApType1Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___1_channel\x18g \x01(\x03R\x16wifiScanApType1Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___1_age_ms\x18h \x01(\x03R\x14wifiScanApType1AgeMs\x12;\n" +
+	"\x1dwifi_scan_ap___type___2_bssid\x18i \x01(\x03R\x14wifiScanApType2Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___2_rssi\x18j \x01(\x03R\x13wifiScanApType2Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___2_channel\x18k \x01(\x03R\x16wifiScanApType2Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___2_age_ms\x18l \x01(\x03R\x14wifiScanApType2AgeMs\x12;\n" +
+	"\x1dwifi_scan_ap___type___3_bssid\x18m \x01(\x03R\x14wifiScanApType3Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___3_rssi\x18n \x01(\x03R\x13wifiScanApType3Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___3_channel\x18o \x01(\x03R\x16wifiScanApType3Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___3_age_ms\x18p \x01(\x03R\x14wifiScanApType3AgeMs\x12;\n" +
+	"\x1dwifi_scan_ap___type___4_bssid\x18q \x01(\x03R\x14wifiScanApType4Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___4_rssi\x18r \x01(\x03R\x13wifiScanApType4Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___4_channel\x18s \x01(\x03R\x16wifiScanApType4Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___4_age_ms\x18t \x01(\x03R\x14wifiScanApType4AgeMs\x12;\n" +
+	"\x1dwifi_scan_ap___type___5_bssid\x18u \x01(\x03R\x14wifiScanApType5Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___5_rssi\x18v \x01(\x03R\x13wifiScanApType5Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___5_channel\x18w \x01(\x03R\x16wifiScanApType5Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___5_age_ms\x18x \x01(\x03R\x14wifiScanApType5AgeMs\x12;\n" +
+	"\x1dwifi_scan_ap___type___6_bssid\x18y \x01(\x03R\x14wifiScanApType6Bssid\x129\n" +
+	"\x1cwifi_scan_ap___type___6_rssi\x18z \x01(\x03R\x13wifiScanApType6Rssi\x12?\n" +
+	"\x1fwifi_scan_ap___type___6_channel\x18{ \x01(\x03R\x16wifiScanApType6Channel\x12<\n" +
+	"\x1ewifi_scan_ap___type___6_age_ms\x18| \x01(\x03R\x14wifiScanApType6AgeMsB\fZ\n" +
 	"./traceletb\x06proto3"
 
 var (
@@ -1575,32 +2011,34 @@ func file_tracelet_proto_rawDescGZIP() []byte {
 }
 
 var file_tracelet_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tracelet_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_tracelet_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_tracelet_proto_goTypes = []any{
 	(TraceletToServer_Location_Direction)(0), // 0: tracelet.TraceletToServer.Location.Direction
 	(*TraceletToServer)(nil),                 // 1: tracelet.TraceletToServer
 	(*TraceletMessageID)(nil),                // 2: tracelet.TraceletMessageID
 	(*TraceletMetrics)(nil),                  // 3: tracelet.TraceletMetrics
 	(*TraceletToServer_Location)(nil),        // 4: tracelet.TraceletToServer.Location
-	(*TraceletToServer_Location_Gnss)(nil),   // 5: tracelet.TraceletToServer.Location.Gnss
-	(*TraceletToServer_Location_Uwb)(nil),    // 6: tracelet.TraceletToServer.Location.Uwb
-	(*TraceletToServer_Location_Fused)(nil),  // 7: tracelet.TraceletToServer.Location.Fused
-	(*timestamppb.Timestamp)(nil),            // 8: google.protobuf.Timestamp
+	(*TraceletToServer_RecoveryInfo)(nil),    // 5: tracelet.TraceletToServer.RecoveryInfo
+	(*TraceletToServer_Location_Gnss)(nil),   // 6: tracelet.TraceletToServer.Location.Gnss
+	(*TraceletToServer_Location_Uwb)(nil),    // 7: tracelet.TraceletToServer.Location.Uwb
+	(*TraceletToServer_Location_Fused)(nil),  // 8: tracelet.TraceletToServer.Location.Fused
+	(*timestamppb.Timestamp)(nil),            // 9: google.protobuf.Timestamp
 }
 var file_tracelet_proto_depIdxs = []int32{
 	2, // 0: tracelet.TraceletToServer.uuid:type_name -> tracelet.TraceletMessageID
-	8, // 1: tracelet.TraceletToServer.delivery_ts:type_name -> google.protobuf.Timestamp
+	9, // 1: tracelet.TraceletToServer.delivery_ts:type_name -> google.protobuf.Timestamp
 	4, // 2: tracelet.TraceletToServer.location:type_name -> tracelet.TraceletToServer.Location
-	3, // 3: tracelet.TraceletToServer.metrics:type_name -> tracelet.TraceletMetrics
-	5, // 4: tracelet.TraceletToServer.Location.gnss:type_name -> tracelet.TraceletToServer.Location.Gnss
-	6, // 5: tracelet.TraceletToServer.Location.uwb:type_name -> tracelet.TraceletToServer.Location.Uwb
-	7, // 6: tracelet.TraceletToServer.Location.fused:type_name -> tracelet.TraceletToServer.Location.Fused
-	0, // 7: tracelet.TraceletToServer.Location.direction:type_name -> tracelet.TraceletToServer.Location.Direction
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	5, // 3: tracelet.TraceletToServer.recovery_info:type_name -> tracelet.TraceletToServer.RecoveryInfo
+	3, // 4: tracelet.TraceletToServer.metrics:type_name -> tracelet.TraceletMetrics
+	6, // 5: tracelet.TraceletToServer.Location.gnss:type_name -> tracelet.TraceletToServer.Location.Gnss
+	7, // 6: tracelet.TraceletToServer.Location.uwb:type_name -> tracelet.TraceletToServer.Location.Uwb
+	8, // 7: tracelet.TraceletToServer.Location.fused:type_name -> tracelet.TraceletToServer.Location.Fused
+	0, // 8: tracelet.TraceletToServer.Location.direction:type_name -> tracelet.TraceletToServer.Location.Direction
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_tracelet_proto_init() }
@@ -1610,6 +2048,7 @@ func file_tracelet_proto_init() {
 	}
 	file_tracelet_proto_msgTypes[0].OneofWrappers = []any{
 		(*TraceletToServer_Location_)(nil),
+		(*TraceletToServer_RecoveryInfo_)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1617,7 +2056,7 @@ func file_tracelet_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tracelet_proto_rawDesc), len(file_tracelet_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

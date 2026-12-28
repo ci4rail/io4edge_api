@@ -60,6 +60,10 @@ message TraceletToServer {
 
       // speed in [m/s]
       double ground_speed = 11;
+
+      // true if this is the parked position (the most accurate position since the vehicle
+      // came to standstill) instead of a live one
+      bool parked = 13;
     }
 
     message Uwb {
@@ -102,6 +106,10 @@ message TraceletToServer {
 
       // speed in [m/s]
       double ground_speed = 12;
+
+      // true if this is the parked position (the most accurate position since the vehicle
+      // came to standstill) instead of a live one
+      bool parked = 14;
     }
 
     message Fused {
@@ -135,21 +143,10 @@ message TraceletToServer {
 
       // speed in [m/s] 
       double ground_speed = 9;
+
+      // true if derived from a parked GNSS or UWB position
+      bool parked = 11;
     }
-
-    // // Acceleration data - all values in (m/s^2)
-    // message Acceleration {
-    //     double x_max = 1; // Maximum acceleration in x direction in last period 
-    //     double y_max = 2;
-    //     double z_max = 3;
-    //     double x_min = 4; // Minimum acceleration in x direction in last period
-    //     double y_min = 5;
-    //     double z_min = 6;
-    //     double x_avg = 7; // Average acceleration in x direction in last period
-    //     double y_avg = 8;
-    //     double z_avg = 9;
-    // }
-
 
     enum Direction {
       // Invalid direction
@@ -186,13 +183,11 @@ message TraceletToServer {
     // Current Tracelet Temperature in [°C]
     double temperature = 6;
 
-    // // Acceleration data
-    // Acceleration acceleration = 8;
-
   } // Location
 
-  // // Currently not used, always 0
-  // int32 id = 1;
+  message RecoveryInfo {
+    string content = 1;
+  }
 
   // message UUIDv4 as a 16 byte value
   TraceletMessageID uuid = 8; 
@@ -212,6 +207,7 @@ message TraceletToServer {
 
   oneof type {
     Location location = 5;     // periodically sent by the tracelet
+    RecoveryInfo recovery_info = 6; // recovery information from the tracelet
     // possible future messages
   }
 
@@ -242,26 +238,20 @@ message TraceletMetrics {
   double system_time_seconds = 10;                        // System time in seconds since 1970 UTC
 
   double wifi_rssi_dbm = 11;                              // Wifi RSSI (dBm), NAN if not connected
-  int64 wifi_ap = 12;                                     // Last two bytes of connected AP MAC address as a number
+  // Last two bytes of connected AP MAC address as a number.
+  // Deprecated: replaced by wifi_bssid. Once nothing reads it and all devices send wifi_bssid, remove it and reserve
+  // its number and name.
+  int64 wifi_ap = 12 [deprecated = true];
 
   int64 gnss_num_sats___system___gps = 13;                // number of satellites in view (GPS)
   int64 gnss_num_sats___system___glonass = 14;            // number of satellites in view (GLONASS)
   int64 gnss_num_sats___system___beidou = 15;             // number of satellites in view (Beidou)
   int64 gnss_num_sats___system___galileo = 16;            // number of satellites in view (Galileo)
   int64 gnss_num_sats___system___qzss = 17;               // number of satellites in view (QZSS)
-  // int64 gnss_uart_errors___type___parse_gsv = 18;         
-  // int64 gnss_uart_errors___type___sentence_invalid = 19;           
-  // int64 gnss_uart_errors___type___sentence_unknown = 20;      
 
   int64 gnss_uart_errors___type___hw_fifo = 21;           // GNSS UART HW FIFO full
   int64 gnss_uart_errors___type___buf_full = 22;          // GNSS UART buffer full, data lost
   int64 gnss_uart_errors___type___char = 23;              // GNSS UART character errors, e.g. framing errors
-  // double gnss_protection_level___info___tmir = 24;
-  // double gnss_protection_level___info___pos1 = 25;
-  // double gnss_protection_level___info___pos2 = 26;
-  // double gnss_protection_level___info___pos3 = 27;
-  // double gnss_protection_level___info___pos_valid = 28;
-  // double gnss_protection_level___info___pos_frame = 29;
 
   int64 gnss_num_sv = 30;                                 // Number of satellites used in fix
   int64 gnss_pga___block___rf1 = 31;                      // gain of programmable amplifier for RF band 1 (db)
@@ -273,10 +263,6 @@ message TraceletMetrics {
   int64 ntrip_transfer_bytes___direction___send = 36;     // Bytes sent to NTRIP Caster
   int64 ntrip_transfer_bytes___direction___recv = 37;     // Bytes received from NTRIP Caster
 
-  // int64 uwb_status_role_enum = 38;                        // UWB Role from Status Report (0-4) 3=TAG  
-  // int64 uwb_status_state_enum = 39;                       // UWB State from Status Report(0-4) 
-  // int64 uwb_status_motion_state_enum = 40;                // UWB Motion Sensor State from Status Report (0..2), 1=MOVE 
-  
   int64 lsi_is_connected = 41;                            // Localization Server Interface gets ACKs from server
   int64 lsi_acks_missed = 42;                             // Localization Server Interface number of missed ACKs from server
 
@@ -319,14 +305,62 @@ message TraceletMetrics {
   int64 mileage_mm = 74;                                     // Traveled distance in millimeters
 
   int64 reset_count___type___poweron = 80;              // Number of power-on resets
-  int64 reset_count___type___software = 81;             // Number of software resets
+  int64 reset_count___type___software = 81;             // Number of software resets (other than app resets)
   int64 reset_count___type___panic = 82;                // Number of panic resets
   int64 reset_count___type___wd = 83;                   // Number of watchdog resets (interupt, task or other wd)
   int64 reset_count___type___brownout = 84;             // Number of brownout resets
   int64 reset_count___type___pwrglitch = 85;            // Number of power glitch resets
+  int64 reset_count___type___lowmemory = 89;            // Number of low memory resets
+  int64 reset_count___type___wififatal = 90;            // Number of WiFi fatal resets
+  int64 reset_count___type___sleepfatal = 91;            // Number of sleep-manager fatal resets
+
   int64 reset_count___type___unknown = 86;              // Number of unknown (other) resets
 
   double uwb_tacho_speed = 87;                            // Tacho speed from UWB subsystem in m/s (always positive)
   int64 uwb_pan_id = 88;                                  // UWB PAN ID from Status Report
+
+  // WLAN roaming. The counters start at 0 after every reset.
+  //
+  // Roaming state. The numbers are stable:
+  // 0=start (also during sleep), 1=connecting, 2=connected, 3=disconnecting to change the AP,
+  // 4=disconnecting for a user scan, 5=user scan while not connected, 6=user scan while connected,
+  // 7=roaming scan, 8=preparing sleep, 9=cancelling a stalled connection attempt, 10=idle (no WLAN credentials),
+  // 11=user scan while idle, 12=changing the AP by request of the current AP
+  int64 wifi_state = 92;
+  int64 wifi_channel = 93;                                // Channel in use, 0 when not connected
+  int64 wifi_bssid = 94;                                  // BSSID of the connected AP as a number (first byte is the most significant one), 0 when not connected
+  int64 wifi_ap_changes = 95;                             // Successful changes to a different AP, for any reason
+  int64 wifi_link_losses = 96;                            // Connections lost without a change planned by the tracelet or requested by the AP
+  int64 wifi_roaming_failures = 97;                       // Planned changes where the chosen AP could not be connected
+  int64 wifi_roaming_scans = 98;                          // Roaming scans started
+  int64 wifi_offline_ms = 99;                             // Total time without a WLAN connection in ms, not counting sleep
+
+  // APs found by the roaming scans since about the last metrics sample, each with its latest values. Scans requested by
+  // a user are not included. All fields of an unused entry are 0.
+  int64 wifi_scan_num_aps = 100;                          // Number of APs found, including those that are not among the 6 strongest ones
+  int64 wifi_scan_ap___type___1_bssid = 101;              // BSSID of found AP 1 as a number, see wifi_bssid (1 is the strongest AP)
+  int64 wifi_scan_ap___type___1_rssi = 102;               // RSSI of found AP 1 (dBm)
+  int64 wifi_scan_ap___type___1_channel = 103;            // Channel of found AP 1
+  int64 wifi_scan_ap___type___1_age_ms = 104;             // Time from the scan that found AP 1 to the metrics sample (ms)
+  int64 wifi_scan_ap___type___2_bssid = 105;              // BSSID of found AP 2 as a number, see wifi_bssid
+  int64 wifi_scan_ap___type___2_rssi = 106;               // RSSI of found AP 2 (dBm)
+  int64 wifi_scan_ap___type___2_channel = 107;            // Channel of found AP 2
+  int64 wifi_scan_ap___type___2_age_ms = 108;             // Time from the scan that found AP 2 to the metrics sample (ms)
+  int64 wifi_scan_ap___type___3_bssid = 109;              // BSSID of found AP 3 as a number, see wifi_bssid
+  int64 wifi_scan_ap___type___3_rssi = 110;               // RSSI of found AP 3 (dBm)
+  int64 wifi_scan_ap___type___3_channel = 111;            // Channel of found AP 3
+  int64 wifi_scan_ap___type___3_age_ms = 112;             // Time from the scan that found AP 3 to the metrics sample (ms)
+  int64 wifi_scan_ap___type___4_bssid = 113;              // BSSID of found AP 4 as a number, see wifi_bssid
+  int64 wifi_scan_ap___type___4_rssi = 114;               // RSSI of found AP 4 (dBm)
+  int64 wifi_scan_ap___type___4_channel = 115;            // Channel of found AP 4
+  int64 wifi_scan_ap___type___4_age_ms = 116;             // Time from the scan that found AP 4 to the metrics sample (ms)
+  int64 wifi_scan_ap___type___5_bssid = 117;              // BSSID of found AP 5 as a number, see wifi_bssid
+  int64 wifi_scan_ap___type___5_rssi = 118;               // RSSI of found AP 5 (dBm)
+  int64 wifi_scan_ap___type___5_channel = 119;            // Channel of found AP 5
+  int64 wifi_scan_ap___type___5_age_ms = 120;             // Time from the scan that found AP 5 to the metrics sample (ms)
+  int64 wifi_scan_ap___type___6_bssid = 121;              // BSSID of found AP 6 as a number, see wifi_bssid
+  int64 wifi_scan_ap___type___6_rssi = 122;               // RSSI of found AP 6 (dBm)
+  int64 wifi_scan_ap___type___6_channel = 123;            // Channel of found AP 6
+  int64 wifi_scan_ap___type___6_age_ms = 124;             // Time from the scan that found AP 6 to the metrics sample (ms)
 } 
 

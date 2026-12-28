@@ -21,6 +21,7 @@ typedef struct Tracelet__TraceletToServer__Location Tracelet__TraceletToServer__
 typedef struct Tracelet__TraceletToServer__Location__Gnss Tracelet__TraceletToServer__Location__Gnss;
 typedef struct Tracelet__TraceletToServer__Location__Uwb Tracelet__TraceletToServer__Location__Uwb;
 typedef struct Tracelet__TraceletToServer__Location__Fused Tracelet__TraceletToServer__Location__Fused;
+typedef struct Tracelet__TraceletToServer__RecoveryInfo Tracelet__TraceletToServer__RecoveryInfo;
 typedef struct Tracelet__TraceletMessageID Tracelet__TraceletMessageID;
 typedef struct Tracelet__TraceletMetrics Tracelet__TraceletMetrics;
 
@@ -99,10 +100,15 @@ struct  Tracelet__TraceletToServer__Location__Gnss
    * speed in [m/s]
    */
   double ground_speed;
+  /*
+   * true if this is the parked position (the most accurate position since the vehicle
+   * came to standstill) instead of a live one
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__GNSS__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__gnss__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 struct  Tracelet__TraceletToServer__Location__Uwb
@@ -159,10 +165,15 @@ struct  Tracelet__TraceletToServer__Location__Uwb
    * speed in [m/s]
    */
   double ground_speed;
+  /*
+   * true if this is the parked position (the most accurate position since the vehicle
+   * came to standstill) instead of a live one
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__UWB__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__uwb__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 struct  Tracelet__TraceletToServer__Location__Fused
@@ -209,10 +220,14 @@ struct  Tracelet__TraceletToServer__Location__Fused
    * speed in [m/s] 
    */
   double ground_speed;
+  /*
+   * true if derived from a parked GNSS or UWB position
+   */
+  protobuf_c_boolean parked;
 };
 #define TRACELET__TRACELET_TO_SERVER__LOCATION__FUSED__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__location__fused__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 /*
@@ -259,9 +274,20 @@ struct  Tracelet__TraceletToServer__Location
     , NULL, NULL, NULL, TRACELET__TRACELET_TO_SERVER__LOCATION__DIRECTION__NO_DIRECTION, 0, 0, 0, 0 }
 
 
+struct  Tracelet__TraceletToServer__RecoveryInfo
+{
+  ProtobufCMessage base;
+  char *content;
+};
+#define TRACELET__TRACELET_TO_SERVER__RECOVERY_INFO__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_to_server__recovery_info__descriptor) \
+    , (char *)protobuf_c_empty_string }
+
+
 typedef enum {
   TRACELET__TRACELET_TO_SERVER__TYPE__NOT_SET = 0,
-  TRACELET__TRACELET_TO_SERVER__TYPE_LOCATION = 5
+  TRACELET__TRACELET_TO_SERVER__TYPE_LOCATION = 5,
+  TRACELET__TRACELET_TO_SERVER__TYPE_RECOVERY_INFO = 6
     PROTOBUF_C__FORCE_ENUM_TO_BE_INT_SIZE(TRACELET__TRACELET_TO_SERVER__TYPE__CASE)
 } Tracelet__TraceletToServer__TypeCase;
 
@@ -301,6 +327,10 @@ struct  Tracelet__TraceletToServer
      * periodically sent by the tracelet
      */
     Tracelet__TraceletToServer__Location *location;
+    /*
+     * recovery information from the tracelet
+     */
+    Tracelet__TraceletToServer__RecoveryInfo *recovery_info;
   };
 };
 #define TRACELET__TRACELET_TO_SERVER__INIT \
@@ -353,9 +383,11 @@ struct  Tracelet__TraceletMetrics
    */
   double wifi_rssi_dbm;
   /*
-   * Last two bytes of connected AP MAC address as a number
+   * Last two bytes of connected AP MAC address as a number.
+   * Deprecated: replaced by wifi_bssid. Once nothing reads it and all devices send wifi_bssid, remove it and reserve
+   * its number and name.
    */
-  int64_t wifi_ap;
+  int64_t wifi_ap PROTOBUF_C__DEPRECATED;
   /*
    * number of satellites in view (GPS)
    */
@@ -561,7 +593,7 @@ struct  Tracelet__TraceletMetrics
    */
   int64_t reset_count___type___poweron;
   /*
-   * Number of software resets
+   * Number of software resets (other than app resets)
    */
   int64_t reset_count___type___software;
   /*
@@ -581,6 +613,18 @@ struct  Tracelet__TraceletMetrics
    */
   int64_t reset_count___type___pwrglitch;
   /*
+   * Number of low memory resets
+   */
+  int64_t reset_count___type___lowmemory;
+  /*
+   * Number of WiFi fatal resets
+   */
+  int64_t reset_count___type___wififatal;
+  /*
+   * Number of sleep-manager fatal resets
+   */
+  int64_t reset_count___type___sleepfatal;
+  /*
    * Number of unknown (other) resets
    */
   int64_t reset_count___type___unknown;
@@ -592,10 +636,151 @@ struct  Tracelet__TraceletMetrics
    * UWB PAN ID from Status Report
    */
   int64_t uwb_pan_id;
+  /*
+   * WLAN roaming. The counters start at 0 after every reset.
+   * Roaming state. The numbers are stable:
+   * 0=start (also during sleep), 1=connecting, 2=connected, 3=disconnecting to change the AP,
+   * 4=disconnecting for a user scan, 5=user scan while not connected, 6=user scan while connected,
+   * 7=roaming scan, 8=preparing sleep, 9=cancelling a stalled connection attempt, 10=idle (no WLAN credentials),
+   * 11=user scan while idle, 12=changing the AP by request of the current AP
+   */
+  int64_t wifi_state;
+  /*
+   * Channel in use, 0 when not connected
+   */
+  int64_t wifi_channel;
+  /*
+   * BSSID of the connected AP as a number (first byte is the most significant one), 0 when not connected
+   */
+  int64_t wifi_bssid;
+  /*
+   * Successful changes to a different AP, for any reason
+   */
+  int64_t wifi_ap_changes;
+  /*
+   * Connections lost without a change planned by the tracelet or requested by the AP
+   */
+  int64_t wifi_link_losses;
+  /*
+   * Planned changes where the chosen AP could not be connected
+   */
+  int64_t wifi_roaming_failures;
+  /*
+   * Roaming scans started
+   */
+  int64_t wifi_roaming_scans;
+  /*
+   * Total time without a WLAN connection in ms, not counting sleep
+   */
+  int64_t wifi_offline_ms;
+  /*
+   * APs found by the roaming scans since about the last metrics sample, each with its latest values. Scans requested by
+   * a user are not included. All fields of an unused entry are 0.
+   */
+  /*
+   * Number of APs found, including those that are not among the 6 strongest ones
+   */
+  int64_t wifi_scan_num_aps;
+  /*
+   * BSSID of found AP 1 as a number, see wifi_bssid (1 is the strongest AP)
+   */
+  int64_t wifi_scan_ap___type___1_bssid;
+  /*
+   * RSSI of found AP 1 (dBm)
+   */
+  int64_t wifi_scan_ap___type___1_rssi;
+  /*
+   * Channel of found AP 1
+   */
+  int64_t wifi_scan_ap___type___1_channel;
+  /*
+   * Time from the scan that found AP 1 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___1_age_ms;
+  /*
+   * BSSID of found AP 2 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___2_bssid;
+  /*
+   * RSSI of found AP 2 (dBm)
+   */
+  int64_t wifi_scan_ap___type___2_rssi;
+  /*
+   * Channel of found AP 2
+   */
+  int64_t wifi_scan_ap___type___2_channel;
+  /*
+   * Time from the scan that found AP 2 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___2_age_ms;
+  /*
+   * BSSID of found AP 3 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___3_bssid;
+  /*
+   * RSSI of found AP 3 (dBm)
+   */
+  int64_t wifi_scan_ap___type___3_rssi;
+  /*
+   * Channel of found AP 3
+   */
+  int64_t wifi_scan_ap___type___3_channel;
+  /*
+   * Time from the scan that found AP 3 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___3_age_ms;
+  /*
+   * BSSID of found AP 4 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___4_bssid;
+  /*
+   * RSSI of found AP 4 (dBm)
+   */
+  int64_t wifi_scan_ap___type___4_rssi;
+  /*
+   * Channel of found AP 4
+   */
+  int64_t wifi_scan_ap___type___4_channel;
+  /*
+   * Time from the scan that found AP 4 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___4_age_ms;
+  /*
+   * BSSID of found AP 5 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___5_bssid;
+  /*
+   * RSSI of found AP 5 (dBm)
+   */
+  int64_t wifi_scan_ap___type___5_rssi;
+  /*
+   * Channel of found AP 5
+   */
+  int64_t wifi_scan_ap___type___5_channel;
+  /*
+   * Time from the scan that found AP 5 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___5_age_ms;
+  /*
+   * BSSID of found AP 6 as a number, see wifi_bssid
+   */
+  int64_t wifi_scan_ap___type___6_bssid;
+  /*
+   * RSSI of found AP 6 (dBm)
+   */
+  int64_t wifi_scan_ap___type___6_rssi;
+  /*
+   * Channel of found AP 6
+   */
+  int64_t wifi_scan_ap___type___6_channel;
+  /*
+   * Time from the scan that found AP 6 to the metrics sample (ms)
+   */
+  int64_t wifi_scan_ap___type___6_age_ms;
 };
 #define TRACELET__TRACELET_METRICS__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&tracelet__tracelet_metrics__descriptor) \
-    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 
 /* Tracelet__TraceletToServer__Location__Gnss methods */
@@ -610,6 +795,9 @@ void   tracelet__tracelet_to_server__location__fused__init
 /* Tracelet__TraceletToServer__Location methods */
 void   tracelet__tracelet_to_server__location__init
                      (Tracelet__TraceletToServer__Location         *message);
+/* Tracelet__TraceletToServer__RecoveryInfo methods */
+void   tracelet__tracelet_to_server__recovery_info__init
+                     (Tracelet__TraceletToServer__RecoveryInfo         *message);
 /* Tracelet__TraceletToServer methods */
 void   tracelet__tracelet_to_server__init
                      (Tracelet__TraceletToServer         *message);
@@ -681,6 +869,9 @@ typedef void (*Tracelet__TraceletToServer__Location__Fused_Closure)
 typedef void (*Tracelet__TraceletToServer__Location_Closure)
                  (const Tracelet__TraceletToServer__Location *message,
                   void *closure_data);
+typedef void (*Tracelet__TraceletToServer__RecoveryInfo_Closure)
+                 (const Tracelet__TraceletToServer__RecoveryInfo *message,
+                  void *closure_data);
 typedef void (*Tracelet__TraceletToServer_Closure)
                  (const Tracelet__TraceletToServer *message,
                   void *closure_data);
@@ -702,6 +893,7 @@ extern const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__
 extern const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__uwb__descriptor;
 extern const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__fused__descriptor;
 extern const ProtobufCEnumDescriptor    tracelet__tracelet_to_server__location__direction__descriptor;
+extern const ProtobufCMessageDescriptor tracelet__tracelet_to_server__recovery_info__descriptor;
 extern const ProtobufCMessageDescriptor tracelet__tracelet_message_id__descriptor;
 extern const ProtobufCMessageDescriptor tracelet__tracelet_metrics__descriptor;
 

@@ -31,6 +31,12 @@ void   tracelet__tracelet_to_server__location__init
   static const Tracelet__TraceletToServer__Location init_value = TRACELET__TRACELET_TO_SERVER__LOCATION__INIT;
   *message = init_value;
 }
+void   tracelet__tracelet_to_server__recovery_info__init
+                     (Tracelet__TraceletToServer__RecoveryInfo         *message)
+{
+  static const Tracelet__TraceletToServer__RecoveryInfo init_value = TRACELET__TRACELET_TO_SERVER__RECOVERY_INFO__INIT;
+  *message = init_value;
+}
 void   tracelet__tracelet_to_server__init
                      (Tracelet__TraceletToServer         *message)
 {
@@ -166,7 +172,7 @@ void   tracelet__tracelet_metrics__free_unpacked
   assert(message->base.descriptor == &tracelet__tracelet_metrics__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gnss__field_descriptors[12] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gnss__field_descriptors[13] =
 {
   {
     "valid",
@@ -312,6 +318,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__gn
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    13,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Gnss, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__gnss__field_indices_by_name[] = {
   3,   /* field[3] = altitude */
@@ -325,12 +343,13 @@ static const unsigned tracelet__tracelet_to_server__location__gnss__field_indice
   8,   /* field[8] = head_vehicle */
   1,   /* field[1] = latitude */
   2,   /* field[2] = longitude */
+  12,   /* field[12] = parked */
   0,   /* field[0] = valid */
 };
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__gnss__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 12 }
+  { 0, 13 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__gnss__descriptor =
 {
@@ -340,14 +359,14 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__gnss__d
   "Tracelet__TraceletToServer__Location__Gnss",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Gnss),
-  12,
+  13,
   tracelet__tracelet_to_server__location__gnss__field_descriptors,
   tracelet__tracelet_to_server__location__gnss__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__gnss__number_ranges,
   (ProtobufCMessageInit) tracelet__tracelet_to_server__location__gnss__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uwb__field_descriptors[13] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uwb__field_descriptors[14] =
 {
   {
     "valid",
@@ -505,6 +524,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__uw
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    14,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Uwb, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices_by_name[] = {
   6,   /* field[6] = eph */
@@ -515,6 +546,7 @@ static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices
   10,   /* field[10] = head_valid */
   9,   /* field[9] = head_vehicle */
   5,   /* field[5] = location_signature */
+  13,   /* field[13] = parked */
   4,   /* field[4] = site_id */
   0,   /* field[0] = valid */
   1,   /* field[1] = x */
@@ -524,7 +556,7 @@ static const unsigned tracelet__tracelet_to_server__location__uwb__field_indices
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__uwb__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 13 }
+  { 0, 14 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__uwb__descriptor =
 {
@@ -534,14 +566,14 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__uwb__de
   "Tracelet__TraceletToServer__Location__Uwb",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Uwb),
-  13,
+  14,
   tracelet__tracelet_to_server__location__uwb__field_descriptors,
   tracelet__tracelet_to_server__location__uwb__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__uwb__number_ranges,
   (ProtobufCMessageInit) tracelet__tracelet_to_server__location__uwb__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fused__field_descriptors[10] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fused__field_descriptors[11] =
 {
   {
     "valid",
@@ -663,6 +695,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__location__fu
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "parked",
+    11,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_BOOL,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__Location__Fused, parked),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_to_server__location__fused__field_indices_by_name[] = {
   3,   /* field[3] = altitude */
@@ -674,12 +718,13 @@ static const unsigned tracelet__tracelet_to_server__location__fused__field_indic
   6,   /* field[6] = head_vehicle */
   1,   /* field[1] = latitude */
   2,   /* field[2] = longitude */
+  10,   /* field[10] = parked */
   0,   /* field[0] = valid */
 };
 static const ProtobufCIntRange tracelet__tracelet_to_server__location__fused__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 10 }
+  { 0, 11 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__fused__descriptor =
 {
@@ -689,7 +734,7 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__fused__
   "Tracelet__TraceletToServer__Location__Fused",
   "tracelet",
   sizeof(Tracelet__TraceletToServer__Location__Fused),
-  10,
+  11,
   tracelet__tracelet_to_server__location__fused__field_descriptors,
   tracelet__tracelet_to_server__location__fused__field_indices_by_name,
   1,  tracelet__tracelet_to_server__location__fused__number_ranges,
@@ -856,7 +901,45 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__location__descrip
   (ProtobufCMessageInit) tracelet__tracelet_to_server__location__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__field_descriptors[8] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__recovery_info__field_descriptors[1] =
+{
+  {
+    "content",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletToServer__RecoveryInfo, content),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned tracelet__tracelet_to_server__recovery_info__field_indices_by_name[] = {
+  0,   /* field[0] = content */
+};
+static const ProtobufCIntRange tracelet__tracelet_to_server__recovery_info__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 1 }
+};
+const ProtobufCMessageDescriptor tracelet__tracelet_to_server__recovery_info__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "tracelet.TraceletToServer.RecoveryInfo",
+  "RecoveryInfo",
+  "Tracelet__TraceletToServer__RecoveryInfo",
+  "tracelet",
+  sizeof(Tracelet__TraceletToServer__RecoveryInfo),
+  1,
+  tracelet__tracelet_to_server__recovery_info__field_descriptors,
+  tracelet__tracelet_to_server__recovery_info__field_indices_by_name,
+  1,  tracelet__tracelet_to_server__recovery_info__number_ranges,
+  (ProtobufCMessageInit) tracelet__tracelet_to_server__recovery_info__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__field_descriptors[9] =
 {
   {
     "delivery_ts",
@@ -902,6 +985,18 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__field_descri
     offsetof(Tracelet__TraceletToServer, type_case),
     offsetof(Tracelet__TraceletToServer, location),
     &tracelet__tracelet_to_server__location__descriptor,
+    NULL,
+    0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "recovery_info",
+    6,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Tracelet__TraceletToServer, type_case),
+    offsetof(Tracelet__TraceletToServer, recovery_info),
+    &tracelet__tracelet_to_server__recovery_info__descriptor,
     NULL,
     0 | PROTOBUF_C_FIELD_FLAG_ONEOF,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
@@ -957,19 +1052,19 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_to_server__field_descri
 };
 static const unsigned tracelet__tracelet_to_server__field_indices_by_name[] = {
   0,   /* field[0] = delivery_ts */
-  4,   /* field[4] = firmware_version */
+  5,   /* field[5] = firmware_version */
   2,   /* field[2] = ignition */
-  6,   /* field[6] = ipv4_address */
+  7,   /* field[7] = ipv4_address */
   3,   /* field[3] = location */
-  7,   /* field[7] = metrics */
+  8,   /* field[8] = metrics */
+  4,   /* field[4] = recovery_info */
   1,   /* field[1] = tracelet_id */
-  5,   /* field[5] = uuid */
+  6,   /* field[6] = uuid */
 };
-static const ProtobufCIntRange tracelet__tracelet_to_server__number_ranges[2 + 1] =
+static const ProtobufCIntRange tracelet__tracelet_to_server__number_ranges[1 + 1] =
 {
   { 2, 0 },
-  { 7, 4 },
-  { 0, 8 }
+  { 0, 9 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_to_server__descriptor =
 {
@@ -979,10 +1074,10 @@ const ProtobufCMessageDescriptor tracelet__tracelet_to_server__descriptor =
   "Tracelet__TraceletToServer",
   "tracelet",
   sizeof(Tracelet__TraceletToServer),
-  8,
+  9,
   tracelet__tracelet_to_server__field_descriptors,
   tracelet__tracelet_to_server__field_indices_by_name,
-  2,  tracelet__tracelet_to_server__number_ranges,
+  1,  tracelet__tracelet_to_server__number_ranges,
   (ProtobufCMessageInit) tracelet__tracelet_to_server__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
@@ -1024,7 +1119,7 @@ const ProtobufCMessageDescriptor tracelet__tracelet_message_id__descriptor =
   (ProtobufCMessageInit) tracelet__tracelet_message_id__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor tracelet__tracelet_metrics__field_descriptors[71] =
+static const ProtobufCFieldDescriptor tracelet__tracelet_metrics__field_descriptors[107] =
 {
   {
     "health___type___uwb_comm",
@@ -1167,7 +1262,7 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_metrics__field_descript
     offsetof(Tracelet__TraceletMetrics, wifi_ap),
     NULL,
     NULL,
-    0,             /* flags */
+    0 | PROTOBUF_C_FIELD_FLAG_DEPRECATED,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
@@ -1878,6 +1973,438 @@ static const ProtobufCFieldDescriptor tracelet__tracelet_metrics__field_descript
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "reset_count___type___lowmemory",
+    89,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, reset_count___type___lowmemory),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "reset_count___type___wififatal",
+    90,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, reset_count___type___wififatal),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "reset_count___type___sleepfatal",
+    91,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, reset_count___type___sleepfatal),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_state",
+    92,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_state),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_channel",
+    93,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_bssid",
+    94,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_ap_changes",
+    95,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_ap_changes),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_link_losses",
+    96,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_link_losses),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_roaming_failures",
+    97,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_roaming_failures),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_roaming_scans",
+    98,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_roaming_scans),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_offline_ms",
+    99,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_offline_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_num_aps",
+    100,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_num_aps),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___1_bssid",
+    101,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___1_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___1_rssi",
+    102,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___1_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___1_channel",
+    103,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___1_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___1_age_ms",
+    104,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___1_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___2_bssid",
+    105,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___2_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___2_rssi",
+    106,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___2_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___2_channel",
+    107,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___2_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___2_age_ms",
+    108,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___2_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___3_bssid",
+    109,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___3_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___3_rssi",
+    110,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___3_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___3_channel",
+    111,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___3_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___3_age_ms",
+    112,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___3_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___4_bssid",
+    113,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___4_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___4_rssi",
+    114,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___4_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___4_channel",
+    115,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___4_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___4_age_ms",
+    116,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___4_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___5_bssid",
+    117,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___5_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___5_rssi",
+    118,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___5_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___5_channel",
+    119,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___5_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___5_age_ms",
+    120,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___5_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___6_bssid",
+    121,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___6_bssid),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___6_rssi",
+    122,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___6_rssi),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___6_channel",
+    123,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___6_channel),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "wifi_scan_ap___type___6_age_ms",
+    124,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_INT64,
+    0,   /* quantifier_offset */
+    offsetof(Tracelet__TraceletMetrics, wifi_scan_ap___type___6_age_ms),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned tracelet__tracelet_metrics__field_indices_by_name[] = {
   56,   /* field[56] = cpu_load_percent___cpu___0 */
@@ -1909,12 +2436,15 @@ static const unsigned tracelet__tracelet_metrics__field_indices_by_name[] = {
   27,   /* field[27] = ntrip_transfer_bytes___direction___recv */
   26,   /* field[26] = ntrip_transfer_bytes___direction___send */
   66,   /* field[66] = reset_count___type___brownout */
+  71,   /* field[71] = reset_count___type___lowmemory */
   64,   /* field[64] = reset_count___type___panic */
   62,   /* field[62] = reset_count___type___poweron */
   67,   /* field[67] = reset_count___type___pwrglitch */
+  73,   /* field[73] = reset_count___type___sleepfatal */
   63,   /* field[63] = reset_count___type___software */
   68,   /* field[68] = reset_count___type___unknown */
   65,   /* field[65] = reset_count___type___wd */
+  72,   /* field[72] = reset_count___type___wififatal */
   36,   /* field[36] = sensor_fusion_state */
   59,   /* field[59] = sleep_manager_state */
   7,   /* field[7] = sntp_updates */
@@ -1950,7 +2480,40 @@ static const unsigned tracelet__tracelet_metrics__field_indices_by_name[] = {
   54,   /* field[54] = uwb_sat___type___6_rssi */
   69,   /* field[69] = uwb_tacho_speed */
   11,   /* field[11] = wifi_ap */
+  77,   /* field[77] = wifi_ap_changes */
+  76,   /* field[76] = wifi_bssid */
+  75,   /* field[75] = wifi_channel */
+  78,   /* field[78] = wifi_link_losses */
+  81,   /* field[81] = wifi_offline_ms */
+  79,   /* field[79] = wifi_roaming_failures */
+  80,   /* field[80] = wifi_roaming_scans */
   10,   /* field[10] = wifi_rssi_dbm */
+  86,   /* field[86] = wifi_scan_ap___type___1_age_ms */
+  83,   /* field[83] = wifi_scan_ap___type___1_bssid */
+  85,   /* field[85] = wifi_scan_ap___type___1_channel */
+  84,   /* field[84] = wifi_scan_ap___type___1_rssi */
+  90,   /* field[90] = wifi_scan_ap___type___2_age_ms */
+  87,   /* field[87] = wifi_scan_ap___type___2_bssid */
+  89,   /* field[89] = wifi_scan_ap___type___2_channel */
+  88,   /* field[88] = wifi_scan_ap___type___2_rssi */
+  94,   /* field[94] = wifi_scan_ap___type___3_age_ms */
+  91,   /* field[91] = wifi_scan_ap___type___3_bssid */
+  93,   /* field[93] = wifi_scan_ap___type___3_channel */
+  92,   /* field[92] = wifi_scan_ap___type___3_rssi */
+  98,   /* field[98] = wifi_scan_ap___type___4_age_ms */
+  95,   /* field[95] = wifi_scan_ap___type___4_bssid */
+  97,   /* field[97] = wifi_scan_ap___type___4_channel */
+  96,   /* field[96] = wifi_scan_ap___type___4_rssi */
+  102,   /* field[102] = wifi_scan_ap___type___5_age_ms */
+  99,   /* field[99] = wifi_scan_ap___type___5_bssid */
+  101,   /* field[101] = wifi_scan_ap___type___5_channel */
+  100,   /* field[100] = wifi_scan_ap___type___5_rssi */
+  106,   /* field[106] = wifi_scan_ap___type___6_age_ms */
+  103,   /* field[103] = wifi_scan_ap___type___6_bssid */
+  105,   /* field[105] = wifi_scan_ap___type___6_channel */
+  104,   /* field[104] = wifi_scan_ap___type___6_rssi */
+  82,   /* field[82] = wifi_scan_num_aps */
+  74,   /* field[74] = wifi_state */
 };
 static const ProtobufCIntRange tracelet__tracelet_metrics__number_ranges[5 + 1] =
 {
@@ -1959,7 +2522,7 @@ static const ProtobufCIntRange tracelet__tracelet_metrics__number_ranges[5 + 1] 
   { 30, 20 },
   { 41, 28 },
   { 80, 62 },
-  { 0, 71 }
+  { 0, 107 }
 };
 const ProtobufCMessageDescriptor tracelet__tracelet_metrics__descriptor =
 {
@@ -1969,7 +2532,7 @@ const ProtobufCMessageDescriptor tracelet__tracelet_metrics__descriptor =
   "Tracelet__TraceletMetrics",
   "tracelet",
   sizeof(Tracelet__TraceletMetrics),
-  71,
+  107,
   tracelet__tracelet_metrics__field_descriptors,
   tracelet__tracelet_metrics__field_indices_by_name,
   5,  tracelet__tracelet_metrics__number_ranges,
